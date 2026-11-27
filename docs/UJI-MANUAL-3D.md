@@ -113,3 +113,42 @@ Skenario ini memverifikasi keberadaan, visual, dan fungsionalitas pintu keluar i
    - Pemain kembali berada di koridor di depan stasiun terkait.
    - Lampu indikator status pintu stasiun di koridor berfungsi sesuai status sesi/stasiun.
 
+---
+
+## Skenario Uji Manual: Avatar Humanoid Semi-Realistis & Rigged Pipeline
+
+Skenario ini memverifikasi tampilan visual proporsi tubuh manusia semi-realistis, variasi busana, kartu identitas ID badge, animasi skeletal, dan kestabilan performa 20 avatar.
+
+### Checklist Uji Visual:
+
+1. **Proporsi Tubuh & Wajah Semi-Realistis**:
+   - Jalankan `npm run demo` dan login sebagai Mahasiswa (`DEV-A01` dsb.).
+   - Amati avatar lokal dalam mode kamera orang ke-3 (`[V]`):
+     - Proporsi tubuh anatomis (rasio kepala terhadap badan $\approx 1:7.5$).
+     - Wajah memiliki detail kelopak mata, hidung berkontur, alis, dan bibir.
+     - Rambut pendek bertekstur (kandidat pria) atau hijab syar'i menutupi leher dan dada (kandidat wanita).
+     - Warna kulit natural hangat khas Indonesia.
+
+2. **Pakaian Medis (Jas Snelli, ID Badge, Celana & Pantofel)**:
+   - Jas dokter Snelli putih bersih dengan kerah lapel V-neck, 3 kancing depan, dan hem menjuntai rapi.
+   - **ID Badge resmi** tersemat di dada kanan memuat: Foto ikon, Nama, NIM/NIDN, Jenis Kelamin (L/P), dan barcode verifikasi.
+   - Penjepit klip logam di saku dada kanan dan pulpen saku merah di dada kiri.
+   - Celana formal panjang gelap (`#1e293b`) dan sepatu pantofel hitam berkontur dengan hak sol.
+
+3. **Animasi Skeletal (Idle, Walk, Sit, Blink, Lip-Sync)**:
+   - **Idle**: Avatar bernapas lembut dengan gerakan dada halus dan sedikit pergeseran tumpuan.
+   - **Blink**: Kelopak mata berkedip otomatis secara natural setiap $\approx 3.6$ detik.
+   - **Jalan (Walk)**: Saat menekan `[W][A][S][D]`, kedua tangan berayun silang harmonis terhadap langkah kaki.
+   - **Duduk Presisi (Sit)**: Saat duduk di kursi tunggu koridor atau kursi meja stasiun, panggul tepat berada di bantalan kursi ($y = 0.47\text{ m}$), paha horizontal, lutut tertekuk $90^\circ$, dan kedua kaki menapak di lantai (tidak melayang).
+   - **Bicara (Lip-Sync)**: Ketika NPC Asesor atau AI Patient berbicara melalui TTS, rongga mulut dan bibir membuka-menutup sinkron dengan ucapan.
+
+4. **Multiplayer Koridor (20 Mahasiswa) & Culling Performa**:
+   - Periksa 9 bot mahasiswa di kursi tunggu koridor: masing-masing memiliki nama dan penugasan stasiun.
+   - Pastikan frame rate tetap mulus (60 FPS) tanpa lag input atau lonjakan memori.
+   - Avatar yang berada di luar layar atau ruangan berbeda dinonaktifkan kalkulasi animasinya (`root.visible = false`).
+
+5. **Verifikasi Fallback Mode**:
+   - Buka `http://localhost:8080/blueprint.html?avatar=classic`.
+   - Pastikan avatar beralih secara anggun ke model prosedural klasik tanpa galat konsol browser.
+
+
