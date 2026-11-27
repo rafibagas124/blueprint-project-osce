@@ -6,6 +6,7 @@ const crypto = require("node:crypto");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { app, server, store, verifyJwt, bootstrapAssessorIfConfigured } = require("../../server");
+const { generateVercelEnvConfig } = require("../../src/scripts/gen-vercel-env");
 
 describe("Fitur Akses Pemeliharaan Pengembang & Serverless Bootstrap (Vercel)", () => {
   let baseUrl;
@@ -231,5 +232,118 @@ describe("Fitur Akses Pemeliharaan Pengembang & Serverless Bootstrap (Vercel)", 
     assert.strictEqual(loginData.ok, true);
     assert.ok(loginData.token, "Login asesor via bootstrap harus berhasil menerbitkan token");
     assert.strictEqual(loginData.user.username, bootstrapUser);
+  });
+
+  it("8. GET /api/health/auth-config mengembalikan status boolean aman tanpa membocorkan secret", async () => {
+    process.env.VERCEL = "1";
+    process.env.BOOTSTRAP_ASSESSOR_USERNAME = bootstrapUser;
+    process.env.BOOTSTRAP_ASSESSOR_PASSWORD_HASH = bootstrapHash;
+    process.env.JWT_SECRET = "super-secret-jwt-key-with-more-than-32-chars";
+    process.env.DEV_ACCESS_SECRET = validDevSecret;
+    process.env.DEV_ACCESS_ALLOW_PRODUCTION = "true";
+    process.env.NODE_ENV = "production";
+
+    const res = await fetch(`${baseUrl}/api/health/auth-config`);
+    assert.strictEqual(res.status, 200);
+    const data = await res.json();
+
+    // Pastikan seluruh kunci adalah boolean
+    assert.strictEqual(typeof data.isVercel, "boolean");
+    assert.strictEqual(typeof data.bootstrapConfigured, "boolean");
+    assert.strictEqual(typeof data.bootstrapHashLooksValid, "boolean");
+    assert.strictEqual(typeof data.jwtSecretOk, "boolean");
+    assert.strictEqual(typeof data.devAccessEnabled, "boolean");
+
+    assert.strictEqual(data.isVercel, true);
+    assert.strictEqual(data.bootstrapConfigured, true);
+    assert.strictEqual(data.bootstrapHashLooksValid, true);
+    assert.strictEqual(data.jwtSecretOk, true);
+    assert.strictEqual(data.devAccessEnabled, true);
+
+    // Pastikan tidak ada string secret yang bocor
+    for (const val of Object.values(data)) {
+      assert.strictEqual(typeof val, "boolean", "Seluruh nilai pada auth-config wajib berupa boolean");
+    }
+  });
+
+  it("9. GET /api/health/auth-config mendeteksi format hash bcrypt tidak valid", async () => {
+    process.env.BOOTSTRAP_ASSESSOR_USERNAME = "asesor_rusak";
+    process.env.BOOTSTRAP_ASSESSOR_PASSWORD_HASH = "bukan_hash_bcrypt_valid";
+
+    const res = await fetch(`${baseUrl}/api/health/auth-config`);
+    assert.strictEqual(res.status, 200);
+    const data = await res.json();
+
+    assert.strictEqual(data.bootstrapConfigured, true);
+    assert.strictEqual(data.bootstrapHashLooksValid, false);
+  });
+
+  it("10. bootstrapAssessorIfConfigured() mencatat peringatan dan tidak crash jika env tidak lengkap atau hash tidak valid", async () => {
+    // 1) Hanya username tanpa hash
+    process.env.BOOTSTRAP_ASSESSOR_USERNAME = "hanya_user";
+    delete process.env.BOOTSTRAP_ASSESSOR_PASSWORD_HASH;
+    await assert.doesNotReject(async () => {
+      await bootstrapAssessorIfConfigured();
+    });
+
+    // 2) Hash tidak valid
+    process.env.BOOTSTRAP_ASSESSOR_USERNAME = "user_invalid_hash";
+    process.env.BOOTSTRAP_ASSESSOR_PASSWORD_HASH = "invalid_hash_string";
+    await assert.doesNotReject(async () => {
+      await bootstrapAssessorIfConfigured();
+    });
+  });
+
+  it("11. Menghindari race condition: /api/auth/login-assessor menunggu selesainya bootstrapReady", async () => {
+    const raceUser = "race_" + crypto.randomBytes(4).toString("hex");
+    const racePassword = "RaceSecretPassword123!#";
+    const raceHash = bcrypt.hashSync(racePassword, 10);
+
+    process.env.BOOTSTRAP_ASSESSOR_USERNAME = raceUser;
+    process.env.BOOTSTRAP_ASSESSOR_PASSWORD_HASH = raceHash;
+
+    // Picu bootstrap tanpa await sebelum request dikirim
+    bootstrapAssessorIfConfigured();
+
+    // Segera kirim request login assessor (handler harus await bootstrapReady)
+    const loginRes = await fetch(`${baseUrl}/api/auth/login-assessor`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: raceUser,
+        password: racePassword
+      })
+    });
+
+    assert.strictEqual(loginRes.status, 200);
+    const loginData = await loginRes.json();
+    assert.strictEqual(loginData.ok, true);
+    assert.ok(loginData.token);
+    assert.strictEqual(loginData.user.username, raceUser);
+
+    if (store && store.assessors) {
+      store.assessors.delete(raceUser);
+    }
+  });
+
+  it("12. generateVercelEnvConfig memvalidasi input dan menghasilkan konfigurasi lengkap yang valid", () => {
+    const dummyShort = "short";
+    const dummyValid = "ValidPassphrase_" + crypto.randomBytes(8).toString("hex") + "!#";
+
+    // 1) Validasi input
+    assert.throws(() => generateVercelEnvConfig({ username: "", password: dummyValid }), /Username asesor wajib diisi/i);
+    assert.throws(() => generateVercelEnvConfig({ username: "asesor", password: dummyShort }), /Password asesor minimal 12 karakter/i);
+
+    // 2) Output valid
+    const config = generateVercelEnvConfig({
+      username: "Asesor_Besar",
+      password: dummyValid
+    });
+
+    assert.strictEqual(config.BOOTSTRAP_ASSESSOR_USERNAME, "asesor_besar");
+    assert.ok(/^\$2[aby]\$\d{2}\$.{53}$/.test(config.BOOTSTRAP_ASSESSOR_PASSWORD_HASH), "Hash bcrypt harus valid regex");
+    assert.strictEqual(config.JWT_SECRET.length, 64);
+    assert.strictEqual(config.DEV_ACCESS_SECRET.length, 64);
+    assert.strictEqual(config.DEV_ACCESS_ALLOW_PRODUCTION, "true");
   });
 });

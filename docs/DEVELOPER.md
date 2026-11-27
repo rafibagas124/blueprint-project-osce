@@ -82,3 +82,63 @@ Agar login normal form asesor (`/api/auth/login-assessor`) dapat langsung diguna
 Untuk meminimalkan risiko keamanan:
 - Pasang `DEV_ACCESS_SECRET` hanya pada target environment **Preview** (bukan **Production**).
 - Jika terpaksa mengaktifkan di Production untuk pemeliharaan darurat, aktifkan sementara dengan `DEV_ACCESS_ALLOW_PRODUCTION=true`, dan segera nonaktifkan kembali setelah pemeliharaan selesai.
+
+---
+
+## 6. Troubleshooting Login Vercel
+
+Jika login asesor di Vercel selalu gagal dengan notifikasi *"Username atau password asesor tidak valid"*, ikuti panduan diagnostik dan pemulihan berikut:
+
+### Akar Penyebab
+1. Direktori `data/` tidak ikut ter-deploy karena berada di `.gitignore`. Akun asesor lokal tidak ada di serverless.
+2. Di Vercel, `STORE_DRIVER` dipaksa ke mode `memory`, sehingga data kembali kosong pada setiap *cold start*.
+3. Akun asesor hanya dapat dibuat melalui `bootstrapAssessorIfConfigured()` yang membaca environment variable `BOOTSTRAP_ASSESSOR_USERNAME` dan `BOOTSTRAP_ASSESSOR_PASSWORD_HASH`.
+
+### Solusi Praktis: Menggunakan Script Generator
+Jalankan script generator otomatis yang sudah disediakan di projek:
+```bash
+npm run gen:vercel-env
+```
+*(Atau tentukan langsung via argumen CLI):*
+```bash
+npm run gen:vercel-env -- --username nama_asesor --password "PasswordKuatMinimal12Karakter!"
+```
+Script akan mencetak pasangan variabel environment yang siap disalin.
+
+### Langkah demi Langkah di Dashboard Vercel
+1. Buka **Vercel Dashboard** > Pilih Projek Anda > Tab **Settings** > Menu **Environment Variables**.
+2. Masukkan masing-masing variabel berikut:
+   - `BOOTSTRAP_ASSESSOR_USERNAME`: username asesor (huruf kecil).
+   - `BOOTSTRAP_ASSESSOR_PASSWORD_HASH`: hash bcrypt cost 10 (contoh `$2a$10$...` atau `$2b$10$...`).
+   - `JWT_SECRET`: kunci penandatanganan token acak minimal 32 karakter hex.
+   - `DEV_ACCESS_SECRET`: token rahasia akses darurat developer minimal 32 karakter hex.
+   - `DEV_ACCESS_ALLOW_PRODUCTION`: isi dengan `true` (jika ingin tautan developer aktif di production; segera hapus/matikan setelah pengujian selesai).
+3. **Penting Mengenai Karakter Hash Bcrypt**:
+   - Hash bcrypt mengandung simbol `$`. **Tempel apa adanya** di form Vercel Dashboard (jangan di-escape dengan `\`, jangan diberi tanda kutip ganda atau tunggal).
+4. **Pilih Lingkungan (Environment)**:
+   - Centang **Production** (dan **Preview** jika diperlukan), lalu klik **Save**.
+5. **WAJIB Lakukan Redeploy**:
+   - Perubahan Environment Variables pada Vercel **TIDAK** berlaku pada deployment lama secara otomatis.
+   - Buka tab **Deployments** pada dashboard Vercel.
+   - Klik tombol titik tiga (`...`) pada deployment paling atas (terbaru), lalu pilih **Redeploy**.
+6. **Verifikasi Status Diagnostik Tanpa Kebocoran Rahasia**:
+   - Buka endpoint pengujian aman di peramban:
+     ```text
+     https://<domain-anda>.vercel.app/api/health/auth-config
+     ```
+   - Pastikan seluruh indikator bernilai `true`:
+     ```json
+     {
+       "isVercel": true,
+       "bootstrapConfigured": true,
+       "bootstrapHashLooksValid": true,
+       "jwtSecretOk": true,
+       "devAccessEnabled": true
+     }
+     ```
+7. **Pengujian Login**:
+   - **Login Form Asesor**: Buka `https://<domain-anda>.vercel.app/blueprint.html`, pilih tab **Asesor Penguji**, masukkan username (tidak case-sensitive) dan password teks asli (bukan hash).
+   - **Tautan Maintenance Developer**: Jika butuh akses cepat tanpa login form:
+     ```text
+     https://<domain-anda>.vercel.app/blueprint.html#dev=<DEV_ACCESS_SECRET>&as=assessor
+     ```

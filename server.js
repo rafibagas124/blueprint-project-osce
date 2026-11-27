@@ -95,12 +95,28 @@ const FLUSH_MS = 100; // 10 Hz Server-Authoritative Position Sync
 const STORE_DRIVER = IS_VERCEL ? "memory" : process.env.STORE_DRIVER || "file";
 const store = getStore(STORE_DRIVER);
 
+const BCRYPT_HASH_REGEX = /^\$2[aby]\$\d{2}\$.{53}$/;
+
 // --------------------------------------------- Bootstrap Assessor (Cold-Start) ---
 // Memungkinkan login normal asesor di lingkungan serverless MemoryStore (Vercel)
-async function bootstrapAssessorIfConfigured() {
-  const username = process.env.BOOTSTRAP_ASSESSOR_USERNAME?.trim().toLowerCase();
-  const passwordHash = process.env.BOOTSTRAP_ASSESSOR_PASSWORD_HASH?.trim();
-  if (username && passwordHash) {
+async function _runBootstrap() {
+  const rawUsername = process.env.BOOTSTRAP_ASSESSOR_USERNAME;
+  const rawPasswordHash = process.env.BOOTSTRAP_ASSESSOR_PASSWORD_HASH;
+
+  const username = rawUsername?.trim().toLowerCase();
+  const passwordHash = rawPasswordHash?.trim();
+
+  if (rawUsername && !rawPasswordHash) {
+    console.warn("[BOOTSTRAP WARNING] BOOTSTRAP_ASSESSOR_USERNAME diset tetapi BOOTSTRAP_ASSESSOR_PASSWORD_HASH kosong.");
+  } else if (!rawUsername && rawPasswordHash) {
+    console.warn("[BOOTSTRAP WARNING] BOOTSTRAP_ASSESSOR_PASSWORD_HASH diset tetapi BOOTSTRAP_ASSESSOR_USERNAME kosong.");
+  }
+
+  if (passwordHash && !BCRYPT_HASH_REGEX.test(passwordHash)) {
+    console.warn("[BOOTSTRAP WARNING] BOOTSTRAP_ASSESSOR_PASSWORD_HASH tidak cocok dengan format regex bcrypt.");
+  }
+
+  if (username && passwordHash && BCRYPT_HASH_REGEX.test(passwordHash)) {
     try {
       const existing = await store.findAssessorByUsername(username);
       if (!existing) {
@@ -118,7 +134,13 @@ async function bootstrapAssessorIfConfigured() {
     }
   }
 }
-bootstrapAssessorIfConfigured();
+
+let bootstrapReady = _runBootstrap();
+
+function bootstrapAssessorIfConfigured() {
+  bootstrapReady = _runBootstrap();
+  return bootstrapReady;
+}
 
 // Helper perbandingan waktu-aman (timing-safe) untuk membandingkan secret
 function constantTimeCompare(a, b) {
@@ -431,6 +453,29 @@ app.get("/api/health", (req, res) => {
   });
 });
 
+// Endpoint Diagnostik Autentikasi Aman (Hanya status boolean, tanpa membocorkan secret)
+app.get("/api/health/auth-config", (req, res) => {
+  const isVercel = Boolean(process.env.VERCEL);
+  const rawUser = process.env.BOOTSTRAP_ASSESSOR_USERNAME?.trim();
+  const rawHash = process.env.BOOTSTRAP_ASSESSOR_PASSWORD_HASH?.trim();
+  const bootstrapConfigured = Boolean(rawUser && rawHash);
+  const bootstrapHashLooksValid = Boolean(rawHash && BCRYPT_HASH_REGEX.test(rawHash));
+  const jwtSecretOk = Boolean(process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 32);
+
+  const isProd = process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
+  const allowProd = process.env.DEV_ACCESS_ALLOW_PRODUCTION === "true";
+  const secretConfig = process.env.DEV_ACCESS_SECRET;
+  const devAccessEnabled = Boolean(secretConfig && secretConfig.length >= 32 && (!isProd || allowProd));
+
+  res.json({
+    isVercel,
+    bootstrapConfigured,
+    bootstrapHashLooksValid,
+    jwtSecretOk,
+    devAccessEnabled
+  });
+});
+
 // ---------------------------------------------------- Auth & Rate Limits ---
 const loginLimiter = rateLimit({
   windowMs: 5 * 60 * 1000,
@@ -637,6 +682,15 @@ app.post("/api/auth/login-assessor", loginLimiter, async (req, res) => {
     return res.status(429).json({ error: "Terlalu banyak percobaan login gagal untuk akun ini dari perangkat Anda. Coba lagi dalam 5 menit." });
   }
 
+  // Tunggu kesiapan proses bootstrap cold-start untuk menghindari race condition
+  if (bootstrapReady) {
+    try {
+      await bootstrapReady;
+    } catch (e) {
+      console.error("[Login Assessor] Gagal menunggu bootstrapReady:", e);
+    }
+  }
+
   const assessor = await store.findAssessorByUsername(username);
   if (!assessor || !assessor.passwordHash || !bcrypt.compareSync(password, assessor.passwordHash)) {
     recordLoginFailure(clientIp, username);
@@ -730,7 +784,7 @@ app.post("/api/auth/dev-access", loginLimiter, async (req, res) => {
           tokenHash: "dev-bypass",
           createdAt: new Date().toISOString()
         });
-      } catch (e) {}
+      } catch (e) { }
     }
     const payload = {
       sub: devNim,
@@ -960,7 +1014,7 @@ app.get("/api/clinical-osce/:stationNo/:caseNo/:kind", (req, res) => {
   const stationNo = Number(req.params.stationNo);
   const caseNo = Number(req.params.caseNo);
   if (!Number.isInteger(stationNo) || stationNo < 1 || stationNo > 8 ||
-      !Number.isInteger(caseNo) || caseNo < 1) {
+    !Number.isInteger(caseNo) || caseNo < 1) {
     return res.status(400).json({ error: "Nomor station atau kasus tidak valid." });
   }
 
@@ -1232,5 +1286,5 @@ module.exports = {
   isIdentifierLocked, recordLoginFailure, clearLoginFailure, unlockAccount,
   getBank, getAnswerKey, generateOptionId, resolveOptionId,
   checkStationRateLimit, isStationAllowedNow, checkSubmitRateLimit, clients,
-  bootstrapAssessorIfConfigured, constantTimeCompare
+  bootstrapAssessorIfConfigured, constantTimeCompare, BCRYPT_HASH_REGEX
 };

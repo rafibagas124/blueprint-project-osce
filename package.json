@@ -14,6 +14,7 @@
     "seed:roster": "node src/scripts/seed-roster.js",
     "seed:dev": "node src/scripts/seed-dev.js",
     "create:assessor": "node src/scripts/create-assessor.js",
+    "gen:vercel-env": "node src/scripts/gen-vercel-env.js",
     "test": "node --test test/**/*.test.js"
   },
   "keywords": [
