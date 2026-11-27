@@ -24,6 +24,7 @@ const state = {
   currentStationIdx: 0,
   phase: "prep",
   timerSeconds: 30,
+  hasWarned3Min: false,
   isSeated: false,
   hasReadInstruction: false,
   stationProgress: STATIONS.map(() => ({
@@ -606,6 +607,15 @@ function enterStationRoom() {
 
   const st = STATIONS[state.currentStationIdx];
   updateSubtitle(`Anda berada di dalam ${st.code} (${st.title}). Klik objek atau tekan [E] untuk menyelesaikan tugas.`);
+
+  // Musik relaksasi prosedural di ruang istirahat (Station 5)
+  const isRestStation = (typeof EXAM_CONFIG !== "undefined" && EXAM_CONFIG.restStationIdx !== undefined)
+    ? state.currentStationIdx === EXAM_CONFIG.restStationIdx
+    : state.currentStationIdx === 4;
+  if (isRestStation && typeof RestStationAudio !== "undefined") {
+    RestStationAudio.start();
+  }
+
   updateHUD();
 }
 
@@ -623,6 +633,7 @@ function requestExitStationRoom() {
 function exitStationRoomToCorridor() {
   if (state.sceneView !== "room") return;
   state.isExitingRoom = false;
+  if (typeof RestStationAudio !== "undefined") RestStationAudio.stop();
   if (typeof playDoorSFX === "function") playDoorSFX(false);
   if (typeof logCandidateEvent === "function") logCandidateEvent("exit_room", { stationIdx: state.currentStationIdx });
   if (localAvatar) {
@@ -763,7 +774,13 @@ function formatTime(sec) {
 
 function startPrepPhase() {
   state.phase = "prep";
-  state.timerSeconds = (state.examMode === "practice") ? 30 : 60;
+  state.hasWarned3Min = false;
+  const warnEl = document.getElementById("hud-warning-banner");
+  if (warnEl) warnEl.classList.add("hidden");
+  const readSec = (typeof EXAM_CONFIG !== "undefined")
+    ? (state.examMode === "practice" ? EXAM_CONFIG.practiceReadSeconds : EXAM_CONFIG.readSeconds)
+    : ((state.examMode === "practice") ? 30 : 60);
+  state.timerSeconds = readSec;
   updateDoorStatusLamps("prep", state.currentStationIdx);
   if (typeof setPeerBotsPhase === "function") setPeerBotsPhase("prep");
   const st = STATIONS[state.currentStationIdx];
@@ -773,7 +790,13 @@ function startPrepPhase() {
 
 function startWorkPhase() {
   state.phase = "work";
-  state.timerSeconds = (state.examMode === "practice") ? 180 : 540;
+  state.hasWarned3Min = false;
+  const warnEl = document.getElementById("hud-warning-banner");
+  if (warnEl) warnEl.classList.add("hidden");
+  const workSec = (typeof EXAM_CONFIG !== "undefined")
+    ? (state.examMode === "practice" ? EXAM_CONFIG.practiceWorkSeconds : EXAM_CONFIG.workSeconds)
+    : ((state.examMode === "practice") ? 180 : 540);
+  state.timerSeconds = workSec;
   // Pastikan apabila stasiun ini belum selesai dikerjakan di putaran ini, lampu menyala HIJAU TERANG
   if (state.stationProgress[state.currentStationIdx]) {
     state.stationProgress[state.currentStationIdx].completed = false;
@@ -789,6 +812,10 @@ function startWorkPhase() {
 
 function advanceToNextStation() {
   playBell("chime");
+  if (typeof RestStationAudio !== "undefined") RestStationAudio.stop();
+  state.hasWarned3Min = false;
+  const warnEl = document.getElementById("hud-warning-banner");
+  if (warnEl) warnEl.classList.add("hidden");
   const nextIdx = (state.currentStationIdx + 1) % STATIONS.length;
   state.currentStationIdx = nextIdx;
   state.hasReadInstruction = false;
@@ -812,6 +839,16 @@ setInterval(() => {
   if (!state.isLoggedIn) return;
   if (state.timerSeconds > 0) {
     state.timerSeconds--;
+
+    // Peringatan sisa 3 menit (180 detik) pada fase pengerjaan stasiun
+    const warnLimit = (typeof EXAM_CONFIG !== "undefined" && EXAM_CONFIG.warningAtSeconds) ? EXAM_CONFIG.warningAtSeconds : 180;
+    if (state.phase === "work" && state.timerSeconds <= warnLimit && !state.hasWarned3Min) {
+      state.hasWarned3Min = true;
+      const warnEl = document.getElementById("hud-warning-banner");
+      if (warnEl) warnEl.classList.remove("hidden");
+      playBell("chime");
+      speakAnnouncement("Peringatan: Waktu pengerjaan stasiun tersisa 3 menit.");
+    }
   } else {
     if (state.phase === "prep") startWorkPhase();
     else if (state.phase === "work") advanceToNextStation();
@@ -865,6 +902,24 @@ function updateHUD() {
 
   if (typeof updateAssessorHUD === "function") {
     updateAssessorHUD();
+  }
+
+  // Kontrol audio stasiun istirahat (Station 5)
+  const isRestStation = (typeof EXAM_CONFIG !== "undefined" && EXAM_CONFIG.restStationIdx !== undefined)
+    ? state.currentStationIdx === EXAM_CONFIG.restStationIdx
+    : state.currentStationIdx === 4;
+  const btnRestAudio = document.getElementById("btn-rest-audio-toggle");
+  if (btnRestAudio) {
+    if (isRestStation) {
+      btnRestAudio.classList.remove("hidden");
+    } else {
+      btnRestAudio.classList.add("hidden");
+    }
+  }
+
+  // Kontrol tombol e-book viewer
+  if (typeof EBookViewer !== "undefined" && typeof EBookViewer.updateHUDButton === "function") {
+    EBookViewer.updateHUDButton(state.currentStationIdx + 1);
   }
 }
 

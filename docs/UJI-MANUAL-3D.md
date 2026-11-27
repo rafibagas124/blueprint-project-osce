@@ -151,4 +151,91 @@ Skenario ini memverifikasi tampilan visual proporsi tubuh manusia semi-realistis
    - Buka `http://localhost:8080/blueprint.html?avatar=classic`.
    - Pastikan avatar beralih secara anggun ke model prosedural klasik tanpa galat konsol browser.
 
+---
+
+## Panduan Demo & Checklist Uji Manual Day 1 (10 Station UKMPPAI)
+
+### 1. Cara Menjalankan Sesi Uji Demo
+Gunakan script demo bawaan yang otomatis menghasilkan kredensial acak yang aman dan terisolasi:
+```bash
+npm run demo
+```
+Server akan aktif di `http://localhost:8080` dan mencetak akun mahasiswa uji (tersimpan di `data/demo-credentials.txt` yang telah ter-ignore). Buka peramban di `http://localhost:8080/blueprint.html`, masukkan NIM dan Token dari salah satu mahasiswa.
+
+---
+
+### 2. Checklist Uji Manual Per Station (Day 1)
+
+#### Station 01 (T9): Edukasi Pasien & Penggalian Informasi
+- [ ] Informasi keluhan tidak langsung terbuka; klik tombol **Tanya Keluhan Utama** untuk memunculkan keluhan pusing & batuk kering.
+- [ ] Klik tombol **Tanya Riwayat Alergi** untuk memunculkan riwayat alergi amoksisilin.
+- [ ] Klik tombol **Tanya Obat Rutin** untuk memunculkan data Kaptopril dan Kalium Diklofenak.
+- [ ] Klik tombol **Konfirmasi ke Apoteker Pendamping** untuk data tekanan darah (145/95 mmHg) dan catatan batuk kering.
+- [ ] Isi textarea formulir worksheet dan simpan penjelasan kasus.
+
+#### Station 02 (T5): Pemusnahan Obat Rusak & Kadaluwarsa
+- [ ] Periksa visual 3 wadah obat di rak karantina:
+  - Sirup Kering Amoksisilin (Batch A102) -> Badge Merah: **SUDAH ED** (Maret 2023).
+  - Tablet Asam Mefenamat (Batch B304) -> Badge Kuning: **MENDEKATI ED** (1 Bulan Lagi).
+  - Kapsul Omeprazol (Batch C508) -> Badge Hijau: **BELUM ED** (2 Tahun Lagi).
+- [ ] Centang hanya obat yang memenuhi kriteria pemusnahan resmi (Sirup Amoksisilin).
+- [ ] Klik **Sahkan Berita Acara Pemusnahan Obat**.
+
+#### Station 03 (T6): Swamedikasi di Apotek
+- [ ] Klik tombol **Tanya Kondisi Khusus Pasien** untuk memunculkan status kehamilan trimester kedua (20 minggu).
+- [ ] Evaluasi 3 pilihan obat di rak: Parasetamol (Kategori B), Ibuprofen (Kategori C/D), Asam Mefenamat (Kategori C/D).
+- [ ] Pilih obat aman (Parasetamol 500 mg) dan klik tombol konfirmasi swamedikasi.
+
+#### Station 04 (T3): Pabrik Obat (Analisis Instrumen QC)
+- [ ] Periksa tampilan instrumen spektrum UV-Vis: $\lambda_{\max} = 272\text{ nm}$ ($A = 0.485$).
+- [ ] Periksa kromatogram HPLC: Puncak A ($R_t = 3.2\text{m}$) dan Puncak B ($R_t = 5.8\text{m}$).
+- [ ] Verifikasi parameter SST: Resolusi $R_s = 2.4 > 1.5$, Tailing $T_f = 1.08 < 1.5$, $\%RSD = 0.85\% < 2.0\%$.
+- [ ] Klik tombol verifikasi kesesuaian sistem (SST Lolos).
+
+#### Station 05 (T10): Ruang Istirahat (Rest Room)
+- [ ] Masuk ke Station 05: musik relaksasi prosedural WebAudio lembut otomatis berbunyi di latar belakang.
+- [ ] Tombol **Musik** muncul di bar atas HUD; klik tombol untuk beralih mode Mute / Unmute.
+- [ ] Timer ujian 10 menit (600 detik) tetap berjalan normal sinkron dengan stasiun lain.
+- [ ] Tidak ada soal ujian atau tugas praktikum yang dibebankan kepada kandidat.
+
+#### Station 06 (T1): Industri Farmasi (Stabilitas & Climatic Chamber)
+- [ ] Baca digital display sensor chamber: Suhu $40.2^\circ\text{C}$ dan Kelembaban $74.8\%\text{ RH}$ (Zona IVB: $40^\circ\text{C} \pm 2^\circ\text{C} / 75\% \pm 5\%\text{ RH}$).
+- [ ] Baca etiket sirup: No. Batch SF24018, BUD setelah rekonstitusi (7 hari suhu ruang / 14 hari pendingin), ED Januari 2026.
+- [ ] Klik tombol catat data ke worksheet stabilitas.
+
+#### Station 07 (T8): Compounding & Dispensing Sirup Kering
+- [ ] **Langkah 1 (Wajib)**: Klik tombol **Hitung & Kunci Dosis Umur** ($125\text{ mg} / 5\text{ mL}$ untuk anak 4 th, 16 kg). Sebelum langkah ini diselesaikan, langkah menuang air terkunci.
+- [ ] **Langkah 2**: Setelah dosis dihitung, tombol tuang air terbuka. Klik **Tuang Air Akuades Tepat 60 mL** hingga cairan di beaker glass visual terisi pas pada garis batas $60\text{ mL}$.
+- [ ] **Langkah 3**: Pilih etiket yang benar: **Etiket Putih** (Obat Dalam / Sirup oral), bukan etiket biru.
+- [ ] Klik tombol selesaikan peracikan dan penyerahan sirup kering.
+
+#### Station 08 (T4): Rumah Sakit (Data Konsumsi 1 Th & Kerjasama PBF)
+- [ ] Telaah tabel konsumsi 1 tahun Seftriakson 1g injeksi ($14.400\text{ vial}$, rata-rata $1.200\text{ vial/bulan}$).
+- [ ] Periksa sisa stok ($400\text{ vial}$) yang berada di bawah safety stock ($600\text{ vial}$).
+- [ ] Verifikasi klausul surat kerjasama PBF (jaminan ED minimal 24 bulan dan klausul retur 3 bulan sebelum ED).
+- [ ] Klik tombol sahkan surat pesanan restok 3 bulan ($4.200\text{ vial}$) dan perjanjian kerjasama.
+
+#### Station 09 (T3): Uji Disolusi (QC Formulasi)
+- [ ] Telaah data disolusi terbanding tablet Furosemid (menit 15: 65%, menit 30: 82%, menit 45: 94%).
+- [ ] Evaluasi nilai faktor kemiripan $f_2 = 64.2$ ($> 50$) dan pelepasan $Q_{30} = 82\%$ ($> 80\%$).
+- [ ] Pilih keputusan karantina: **Lolos Karantina (Rilis Bets)**.
+- [ ] Klik tombol konfirmasi keputusan status karantina.
+
+#### Station 10 (T7): Apotek (Resep Interaksi Obat & 3 E-Book)
+- [ ] Baca resep Tn. Sastro (Kaptopril 25 mg + Kalium Diklofenak 50 mg).
+- [ ] Tombol **3 E-Book** muncul di HUD atas; klik tombol tersebut untuk membuka modal **E-Book Referensi Resmi**.
+- [ ] Beralih antar tab referensi (Farmakope Indonesia VI, MIMS Petunjuk Konsultasi, Stockley's Drug Interactions) dan telaah monografi interaksi ACEI + NSAID.
+- [ ] Klik tombol **Usulkan Substitusi Kalium Diklofenak ke Parasetamol 500 mg**; jawaban konfirmasi dr. Hendra muncul menyetujui penggantian.
+- [ ] Klik tombol sahkan skrining resep dan selesaikan Station 10.
+
+---
+
+### 3. Verifikasi Peringatan Sisa Waktu 3 Menit (Fase A)
+- [ ] Pada fase pengerjaan (work phase), saat timer mencapai 180 detik (03:00), banner oranye-gelap `#hud-warning-banner` muncul di tengah atas layar:
+  `⚠️ PERINGATAN: Waktu pengerjaan stasiun tersisa 3 menit!`
+- [ ] Suara bel/chime berbunyi singkat sekali.
+- [ ] Text-to-Speech (TTS) mengucapkan pengumuman suara: *"Peringatan: Waktu pengerjaan stasiun tersisa 3 menit."*
+- [ ] Kontras warna banner latar `#451a03` dan teks `#ffffff` terverifikasi $\approx 14.85:1$ (memenuhi kriteria WCAG 2.2 AAA $\ge 7:1$).
+
+
 

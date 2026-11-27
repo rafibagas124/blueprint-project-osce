@@ -216,6 +216,26 @@ function wireEvents() {
     document.getElementById("voice-label").textContent = state.voiceEnabled ? "Suara Aktif" : "Suara Mati";
   });
 
+  // Rest Station Audio Toggle (Station 5)
+  const btnRestAudio = document.getElementById("btn-rest-audio-toggle");
+  if (btnRestAudio) {
+    btnRestAudio.addEventListener("click", () => {
+      if (typeof RestStationAudio !== "undefined") {
+        RestStationAudio.toggleMute();
+      }
+    });
+  }
+
+  // E-Book Reference Viewer (Station 10 / Configured Stations)
+  const btnEbookViewer = document.getElementById("btn-ebook-viewer");
+  if (btnEbookViewer) {
+    btnEbookViewer.addEventListener("click", () => {
+      if (typeof EBookViewer !== "undefined") {
+        EBookViewer.openViewer(state.currentStationIdx + 1);
+      }
+    });
+  }
+
   // Rotasi mode selector
   document.getElementById("select-movement-mode").addEventListener("change", (e) => {
     state.movementMode = e.target.value;

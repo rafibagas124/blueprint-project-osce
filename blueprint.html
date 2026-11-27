@@ -163,6 +163,16 @@
             <span>🏢</span>
             <span id="label-corridor-wing">Koridor A (01-10)</span>
           </button>
+          <!-- Tombol Musik Relaksasi Prosedural Khusus Ruang Istirahat (Station 5) -->
+          <button id="btn-rest-audio-toggle" type="button" class="hidden bg-teal-800 hover:bg-teal-900 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5 transition" title="Musik Relaksasi Station Istirahat">
+            <span class="audio-icon">🎵</span>
+            <span class="audio-label hidden sm:inline">Musik: Aktif</span>
+          </button>
+          <!-- Tombol E-Book Referensi (Aktif pada Station dengan E-Book seperti Station 10) -->
+          <button id="btn-ebook-viewer" type="button" class="hidden bg-indigo-800 hover:bg-indigo-900 text-white px-2.5 py-1.5 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5 transition" title="Buka E-Book Referensi Digital">
+            <span>📚</span>
+            <span class="ebook-count-label hidden sm:inline">3 E-Book</span>
+          </button>
           <!-- Tombol Cek Hasil Nilai Ujian Mahasiswa -->
           <button id="btn-view-score" type="button" class="glass-card px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold text-indigo-700 hover:bg-slate-100 flex items-center gap-1 shadow-sm transition" title="Lihat Rekap Nilai Ujian & Pembahasan">
             <span>📊</span>
@@ -281,6 +291,9 @@
           <kbd class="px-2 py-0.5 bg-teal-800 text-white rounded text-xs font-extrabold">E</kbd>
           <span id="context-action-label">Duduk — Station 01</span>
         </button>
+        <div id="hud-warning-banner" role="alert" aria-live="assertive" class="hidden rounded-xl px-4 py-2.5 text-center text-xs sm:text-sm font-extrabold bg-[#451a03] text-[#ffffff] border-2 border-amber-400 w-full shadow-lg">
+          ⚠️ PERINGATAN: Waktu pengerjaan stasiun tersisa 3 menit!
+        </div>
         <div id="hud-subtitle-banner" class="glass-card rounded-xl px-4 py-2.5 text-center text-xs sm:text-sm font-semibold text-slate-900 w-full shadow-md">
           Selamat datang di OSCE Center. Silakan lengkapi form login untuk memulai.
         </div>
@@ -718,8 +731,14 @@
     </div>
   </div>
 
+  <!-- MODAL: E-BOOK REFERENSI RESMI (KOMPONEN REUSABLE) -->
+  <div id="modal-ebook-viewer" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden items-center justify-center p-3 animate-fadeIn"></div>
+
   <!-- MODULAR SCRIPTS (ALL FILES ARE WELL UNDER 1,000 LINES) -->
   <script src="js/i18n.js"></script>
+  <script src="js/exam-config.js"></script>
+  <script src="js/audio-synth.js"></script>
+  <script src="js/ebook-viewer.js"></script>
   <script src="js/stations-data.js"></script>
   <script src="vendor/GLTFLoader.js"></script>
   <script src="vendor/SkeletonUtils.js"></script>

@@ -1,400 +1,299 @@
 // =========================================================================
-// DATA 10 STATION STANDAR UKMPPAI OSCE APOTEKER (FASE 3D-2: BERSIH DARI KUNCI)
-// Memuat metadata untuk rendering adegan 3D, NPC interaktif, dan simulasi lab.
-// Soal keputusan, pilihan jawaban, kunci, dan rubrik penilaian telah dipindahkan
-// secara otoritatif ke sisi server (src/data/question-bank.js).
+// DATA 10 STATION STANDAR UKMPPAI OSCE APOTEKER (DAY 1 - FASE C/D)
+// Berdasarkan Notulensi Dosen & Standar Ujian OSCE Farmasi
+// Urutan Template Day 1: T9 (S1), T5 (S2), T6 (S3), T3 (S4), T10 (S5-Istirahat),
+// T1 (S6), T8 (S7), T4 (S8), T3 (S9), T7 (S10-Apotek & 3 E-Book)
 // =========================================================================
 
 const DEFAULT_STATIONS = [
   {
     id: 1,
     code: "STATION 01",
-    area: "Pembuatan 1 (R&D)",
-    title: "Perancangan Sediaan Farmasi (Formula & Eksipien)",
-    type: "Analisis & Rekomendasi Teknis",
-    npcName: "Manager R&D Industri Farmasi",
-    npcRole: "Penguji Station R&D",
-    labObjectTitle: "Master Formula & Bahan Baku Emulsi",
-    doorShortInstruction: "PELAJARI MASALAH STABILITAS FORMULA EMULSI MINYAK IKAN. HITUNG NILAI HLB BUTUH & TENTUKAN EMULGATOR KOMBINASI (SPAN & TWEEN).",
-    scenario: "Anda adalah Apoteker R&D yang sedang merancang formula emulsi minyak ikan (Oleum Iecoris Aselli 30%). Pada uji stabilitas pendahuluan terjadi creaming dan cracking karena ketidaksesuaian nilai HLB emulgator.",
+    area: "Pelayanan Farmasi (Edukasi)",
+    title: "Edukasi Pasien & Penggalian Informasi",
+    type: "Komunikasi & Konseling",
+    npcName: "Ibu Ratna (Pasien) & apt. Budi (Apoteker)",
+    npcRole: "Pasien & Apoteker Pendamping",
+    labObjectTitle: "Rekam Medis & Riwayat Pengobatan Pasien",
+    doorShortInstruction: "GALI KELUHAN & RIWAYAT PENGOBATAN PASIEN. TANYAKAN INFORMASI KE APOTEKER PENDAMPING & TULISKAN PENJELASAN KASUS.",
+    scenario: "Seorang pasien datang ke ruang konseling farmasi. Peserta bertugas menggali keluhan spesifik pasien, mengonfirmasi data ke apoteker pendamping, dan menuliskan penjelasan kasus klinis.",
     tasks: [
-      "Pelajari komposisi formula yang ada pada lembar kerja digital.",
-      "Hitung proporsi surfaktan Span 80 (HLB 4.3) dan Tween 80 (HLB 15.0) untuk target HLB Butuh 12.0.",
-      "Tentukan eksipien antioksidan dan pemanis yang aman untuk sediaan emulsi oral pediatrik."
+      "Tanyakan keluhan utama, alergi, dan riwayat obat langsung kepada pasien (informasi hanya muncul bila ditanyakan).",
+      "Konfirmasikan data resep dan riwayat pengobatan sebelumnya kepada apoteker pendamping.",
+      "Tuliskan analisis penjelasan kasus dan rencana edukasi pada lembar kerja digital."
     ],
-    competencies: "Penetapan Masalah, Penyelesaian Masalah, Sikap dan Perilaku Profesional",
+    competencies: ["Komunikasi Efektif", "Penggalian Riwayat Pasien", "Edukasi & Konseling"],
     npcDialogs: [
-      { q: "Tanyakan riwayat pengujian stabilitas sediaan", a: "Sediaan mengalami pemisahan fase minyak dan air setelah sentrifugasi 3.000 rpm selama 30 menit." },
-      { q: "Konfirmasi target organoleptik sediaan untuk anak", a: "Target berupa emulsi tipe O/W yang homogen, rasa manis jeruk, tidak tengik, dan viskositas mudah dituang (150–250 cP)." }
+      { q: "Apa keluhan utama yang Anda rasakan saat ini?", a: "Kepala saya sering pusing berputar dan tenggorokan terasa gatal batuk kering sejak 2 minggu terakhir." },
+      { q: "Apakah Anda memiliki riwayat alergi obat atau makanan?", a: "Saya tidak ada alergi makanan, tapi pernah gatal-gatal setelah minum antibiotik amoksisilin waktu kecil." },
+      { q: "Obat apa saja yang sedang rutin Anda konsumsi?", a: "Saya minum obat darah tinggi Kaptopril 25 mg dua kali sehari dan kemarin beli obat linu kalium diklofenak dari warung." },
+      { q: "Konfirmasi ke Apoteker: Apakah ada catatan riwayat kepatuhan pasien?", a: "Pasien rutin menebus Kaptopril setiap bulan, namun tekanan darah terakhir masih 145/95 mmHg dan mengeluhkan batuk kering." }
     ],
-    labData: "Formula: Minyak Ikan 30%, Span 80 & Tween 80 (total emulgator 5%), Gliserin 10%, Sirupus Simplex 20%, BHT 0.02%, Aqua ad 100 ml. Target HLB = 12.0.",
-    decisionQuestion: "Berapa proporsi Tween 80 dan Span 80 yang harus Anda tetapkan untuk mencapai HLB butuh 12.0?"
+    labData: "Data Pasien: Ny. Ratna (52 tahun, 58 kg). Tekanan Darah: 145/95 mmHg. Diagnosis: Hipertensi Stage 1. Terapi Berjalan: Kaptopril 25 mg 2x1 tab ac.",
+    decisionQuestion: "Berdasarkan penggalian informasi dari pasien dan apoteker, apakah penjelasan kasus utama dan rekomendasi edukasi yang tepat?",
+    aiPersona: "Ibu Ratna (52 tahun) dan Apoteker Budi yang kooperatif. Hanya menyampaikan rincian keluhan jika ditanya oleh mahasiswa.",
+    variants: { needsVerification: true, templateId: "T9", day: 1 }
   },
   {
     id: 2,
     code: "STATION 02",
-    area: "Pembuatan 2 (Produksi)",
-    title: "IPC Proses Manufaktur & Validasi Produksi",
-    type: "Penetapan Parameter Kritis IPC",
-    npcName: "Supervisor Produksi Solid",
-    npcRole: "Penguji Station Produksi",
-    labObjectTitle: "Alat Uji IPC (Friabilator, Disintegrator, Hardness)",
-    doorShortInstruction: "EVALUASI MASALAH TABLET CAPPING / LAMINASI PADA MESIN ROTARY TABLET CETAK. TETAPKAN TINDAKAN KOREKTIF FORMULASI & IPC.",
-    scenario: "Pada proses pencetakan tablet Parasetamol 500 mg skala bets pilot (100.000 tablet), ditemukan 14% tablet mengalami kerusakan 'capping' (bagian atas terlepas) dan 'lamination'.",
+    area: "Pengelolaan Sediaan Farmasi",
+    title: "Pemusnahan Obat Rusak & Kadaluwarsa",
+    type: "Pengelolaan & Regulasi",
+    npcName: "Petugas BPOM / Saksi Pemusnahan",
+    npcRole: "Saksi Resmi Pemusnahan Obat",
+    labObjectTitle: "Wadah Sampel Obat (3 Kondisi: ED, Mendekati ED, Belum ED)",
+    doorShortInstruction: "IDENTIFIKASI 3 KONDISI OBAT (ED, MENDEKATI ED, BELUM ED). SUSUN DRAF BERITA ACARA PEMUSNAHAN RESMI.",
+    scenario: "Di instalasi farmasi ditemukan stok obat dengan 3 kondisi berbeda: sudah lewat tanggal kadaluwarsa (ED), mendekati kadaluwarsa (near ED), dan belum kadaluwarsa (not ED). Peserta wajib memilah obat yang sah untuk dimusnahkan dan menyusun Berita Acara Pemusnahan.",
     tasks: [
-      "Lakukan analisis akar penyebab capping berdasarkan parameter granulasi dan tekanan kompresi.",
-      "Tentukan tindakan koreksi pada mesin cetak tablet (pre-compression force & punch speed).",
-      "Tetapkan parameter IPC yang wajib diuji sebelum bets boleh dilanjutkan."
+      "Periksa visual status 3 kondisi obat pada inventaris rak karantina.",
+      "Pilah obat yang memenuhi kriteria pemusnahan resmi sesuai Permenkes.",
+      "Lengkapi formulir Berita Acara Pemusnahan Obat (nama sediaan, batch, jumlah, alasan)."
     ],
-    competencies: "Penyelesaian Masalah, Pencatatan & Pelaporan, Sikap Profesional",
+    competencies: ["Manajemen Mutu & Penyimpanan", "Regulasi Pemusnahan", "Dokumentasi Berita Acara"],
     npcDialogs: [
-      { q: "Tanyakan kadar air (LOD) granul sebelum pencetakan", a: "Hasil pengujian Loss on Drying (LOD) granul Parasetamol adalah 0.4% (sangat kering dari rentang spesifikasi 1.5–2.5%)." },
-      { q: "Tanyakan kecepatan mesin cetak tablet saat terjadi capping", a: "Mesin rotary dioperasikan pada kecepatan maksimum 55 rpm dengan gaya pra-kompresi belum diaktifkan." }
+      { q: "Apakah seluruh obat di rak karantina harus dimusnahkan hari ini?", a: "Hanya sediaan yang telah melewati tanggal kadaluwarsa (ED) atau rusak fisik yang dimusnahkan. Obat mendekati ED harus dievaluasi retur/prioritas FEFO." },
+      { q: "Siapa saja saksi yang wajib menandatangani berita acara pemusnahan?", a: "Apoteker penanggung jawab, saksi dari dinas kesehatan/BPOM, dan saksi internal fasilitas kefarmasian." }
     ],
-    labData: "Data IPC Granul: LOD = 0.4%, Sudut Diam = 38 derajat, Indeks Carr = 23%. Kekerasan tablet = 3.2 kP (Syarat 4–8 kP), Kerapuhan = 1.8% (Syarat < 1%).",
-    decisionQuestion: "Langkah koreksi teknis utama yang harus Anda rekomendasikan sebagai Apoteker Produksi adalah:"
+    labData: "Data Fisik Obat di Rak Karantina:\n1. Sirup Amoksisilin Kering (Batch A102, ED: Maret 2023) -> Kondisi: SUDAH ED (Wajib Dimusnahkan).\n2. Tablet Asam Mefenamat 500 mg (Batch B304, ED: 1 Bulan ke Depan) -> Kondisi: MENDEKATI ED (Prioritas FEFO / Usulkan Retur PBF).\n3. Kapsul Omeprazol 20 mg (Batch C508, ED: 2 Tahun ke Depan) -> Kondisi: BELUM ED (Kembalikan ke Rak Distribusi Aktif).",
+    decisionQuestion: "Obat manakah yang harus dimasukkan ke dalam daftar Berita Acara Pemusnahan dan bagaimana tindakan terhadap dua sediaan lainnya?",
+    aiPersona: "Inspektur BPOM yang mengawasi tata cara administrasi pemusnahan sediaan farmasi.",
+    variants: { needsVerification: true, templateId: "T5", day: 1 }
   },
   {
     id: 3,
     code: "STATION 03",
-    area: "Pembuatan 3 (QC / QA)",
-    title: "Pengujian Mutu Sediaan (HPLC & Spektrofotometri)",
-    type: "Interpretasi Kromatogram & Keputusan Rilis",
-    npcName: "Analis Pengujian Laboratorium QC",
-    npcRole: "Penguji Station QC/QA",
-    labObjectTitle: "Sistem KCKT / HPLC & Baku Pembanding",
-    doorShortInstruction: "HITUNG KADAR ZAT AKTIF TABLET DARI KROMATOGRAM HPLC. TETAPKAN KEPUTUSAN RELEASE / REJECT BETS SESUAI FARMAKOPE.",
-    scenario: "Anda menerima lembar kromatogram HPLC pengujian kadar Amoksisilin Trihidrat dari tablet 500 mg bets komersial nomor B240801.",
+    area: "Pelayanan Farmasi (Swamedikasi)",
+    title: "Swamedikasi Apotek (Hamil, Menyusui & OTC)",
+    type: "Pelayanan & Skrining Swamedikasi",
+    npcName: "Pasien Swamedikasi",
+    npcRole: "Klien Apotek",
+    labObjectTitle: "Rak Sediaan Obat Bebas (OTC)",
+    doorShortInstruction: "GALI STATUS KHUSUS PASIEN (HAMIL/MENYUSUI). PILIH OBAT OTC YANG AMAN DARI RAK & BERIKAN EDUKASI.",
+    scenario: "Seorang pasien datang ingin membeli obat swamedikasi untuk meredakan nyeri dan demam. Pasien memiliki kondisi fisiologis khusus yang hanya akan diungkapkan jika peserta menggali informasi secara teliti.",
     tasks: [
-      "Periksa kesesuaian sistem KCKT (resolusi, faktor ikutan tailing, dan %RSD waktu retensi).",
-      "Hitung persentase kadar zat aktif terhadap klaim etiket menggunakan persamaan kalibrasi.",
-      "Tentukan keputusan rilis QA apakah bets memenuhi spesifikasi Farmakope Indonesia VI (90.0% – 110.0%)."
+      "Gali kondisi fisiologis pasien (kehamilan, menyusui, usia anak, riwayat alergi).",
+      "Evaluasi 3 jenis obat di rak OTC (Parasetamol, Ibuprofen, Aspirin).",
+      "Rekomendasikan obat paling aman untuk kondisi ibu hamil/menyusui beserta aturan pakainya."
     ],
-    competencies: "Pengumpulan Data, Penetapan Masalah, Pencatatan & Pelaporan",
+    competencies: ["Metode WWHAM", "Keamanan Obat pada Kehamilan & Laktasi", "Edukasi Swamedikasi"],
     npcDialogs: [
-      { q: "Tanyakan parameter kesesuaian sistem HPLC", a: "Resolusi puncak Amoksisilin dengan senyawa sejenis = 2.4, Tailing factor = 1.1, %RSD area standar (n=5) = 0.8%." },
-      { q: "Konfirmasi pengenceran sampel", a: "10 tablet ditimbang seksama (bobot rata-rata 650 mg), diserbukkan setara 50 mg zat aktif, dilarutkan dalam labu takar 100 ml, disaring 0.45 um." }
+      { q: "Untuk siapa obat ini akan digunakan?", a: "Untuk saya sendiri, Mbak/Mas apoteker." },
+      { q: "Apakah Ibu saat ini sedang hamil atau menyusui?", a: "Iya benar, saya sedang hamil trimester kedua (usia kehamilan 20 minggu)." },
+      { q: "Gejala apa yang paling mengganggu saat ini?", a: "Badan agak meriang hangat dan sakit kepala sejak kemarin sore." },
+      { q: "Apakah ada keluhan lain seperti mual atau nyeri perut?", a: "Tidak ada keluhan lain, hanya ingin obat yang aman untuk kandungan saya." }
     ],
-    labData: "Luas Area Sampel = 845.210 uAU*s. Luas Area Standar Amoksisilin 500 ppm = 824.600 uAU*s. Bobot rata-rata tablet = 650.0 mg. Serbuk yang ditimbang = 65.0 mg.",
-    decisionQuestion: "Berapa kadar Amoksisilin per tablet dan bagaimana keputusan Apoteker QA?"
+    labData: "Pilihan Obat pada Rak Swamedikasi:\n1. Parasetamol Tablet 500 mg (Kategori Kehamilan B - Lini Pertama Analgesik/Antipiretik Hamil & Laktasi).\n2. Ibuprofen Tablet 400 mg (Kategori Kehamilan C/D - Kontraindikasi relatif terutama trimester 3).\n3. Asam Mefenamat Kaplet 500 mg (NSAID - Risiko penutupan prematur duktus arteriosus).",
+    decisionQuestion: "Berdasarkan kondisi pasien yang sedang hamil trimester kedua, sediaan OTC manakah yang paling rasional dan aman dipilihkan?",
+    aiPersona: "Ibu hamil 28 tahun yang berhati-hati dan hanya memberi tahu kehamilannya bila ditanya oleh apoteker.",
+    variants: { needsVerification: true, templateId: "T6", day: 1 }
   },
   {
     id: 4,
     code: "STATION 04",
-    area: "Pengelolaan 1 (Seleksi & Pengadaan)",
-    title: "Analisis ABC-VEN & Perhitungan Buffer Stock",
-    type: "Analisis Data Logistik Farmasi",
-    npcName: "Kepala Instalasi Farmasi Rumah Sakit",
-    npcRole: "Penguji Station Logistik",
-    labObjectTitle: "Formularium RS & Data Konsumsi Obat",
-    doorShortInstruction: "LAKUKAN MATRIKS ABC-VEN PADA ANGGARAN OBAT RS. PRIORITASKAN PENGADAAN OBAT KELOMPOK VA & ESTIMASI SAFETY STOCK.",
-    scenario: "RS mengalokasikan anggaran Rp 1.2 Miliar, namun total pengajuan mencapai Rp 1.5 Miliar (defisit Rp 300 Juta). Anda harus memangkas anggaran tanpa mengganggu pelayanan darurat.",
+    area: "Industri Farmasi (QC Instrumen)",
+    title: "Analisis Kromatogram HPLC & Spektrofotometer",
+    type: "Pengujian Laboratorium QC",
+    npcName: "Supervisor QC Industri Farmasi",
+    npcRole: "Penguji Station QC",
+    labObjectTitle: "Instrumen HPLC & Spektrofotometer UV-Vis Dummy",
+    doorShortInstruction: "BACA DATA SPEKTRUM & KROMATOGRAM HPLC. LENGKAPI WORKSHEET ANALISIS KESESUAIAN SISTEM.",
+    scenario: "Bagian Quality Control pabrik farmasi sedang melakukan pengujian kadar zat aktif sediaan tablet multikomponen menggunakan instrumen HPLC dan Spektrofotometer UV-Vis.",
     tasks: [
-      "Kelompokkan obat ke dalam matriks kombinasi ABC (Investasi) dan VEN (Kritikalitas).",
-      "Tentukan item obat yang tidak boleh dipangkas sama sekali (Kelompok VA, VB, EA).",
-      "Pangkas item non-esensial (NC) dan negosiasikan sistem konsinyasi."
+      "Periksa parameter kromatogram HPLC (waktu retensi Rt, area puncak, resolusi Rs, faktor ikutan Tf).",
+      "Interpretasikan panjang gelombang serapan maksimum pada spektrum UV-Vis.",
+      "Lengkapi worksheet analisis instrumen dan evaluasi kelayakan sistem uji (SST)."
     ],
-    competencies: "Penyelesaian Masalah, Pengumpulan Data, Sikap Profesional",
+    competencies: ["Instrumentasi Analisis", "Interpretasi Spektrum & Kromatogram", "System Suitability Test (SST)"],
     npcDialogs: [
-      { q: "Minta rekapitulasi data konsumsi dan anggaran", a: "Daftar konsumsi 50 item obat prioritas dan nilai investasinya telah tersaji di layar komputer station." },
-      { q: "Konfirmasi ketersediaan obat alternatif di formularium", a: "Untuk suplemen vitamin C injeksi dan albumin 20% tersedia alternatif terapi oral dan donor plasma." }
+      { q: "Berapa batas penerimaan resolusi (Rs) antar puncak pada kromatogram HPLC?", a: "Sesuai Farmakope Indonesia VI, resolusi antar puncak analit yang berdekatan harus lebih besar dari 1.5 (Rs > 1.5)." },
+      { q: "Berapa simpangan baku relatif (%RSD) area puncak pada uji kesesuaian sistem?", a: "Nilai %RSD area puncak untuk 5 atau 6 kali penyuntikan replikat tidak boleh melebihi 2.0%." }
     ],
-    labData: "Kelompok VA: Epinefrin Injeksi, Insulin Reguler, Oksitosin Injeksi (Total Rp 450 Juta). Kelompok NC: Multivitamin Injeksi, Suplemen Enzim (Total Rp 320 Juta).",
-    decisionQuestion: "Manakah strategi rasionalisasi anggaran pengadaan yang paling tepat dan aman bagi pasien?"
+    labData: "Data Spektrum & HPLC:\n- Spektrofotometer UV-Vis: Lambda maks = 272 nm (Absorbansi = 0.485 pada konsentrasi 10 ppm).\n- Kromatogram HPLC: Puncak Analit A (Rt = 3.2 menit, Area = 145.200), Puncak Analit B (Rt = 5.8 menit, Area = 290.400). Nilai Resolusi Rs = 2.4 (> 1.5). Faktor Tailing Tf = 1.08 (< 1.5). %RSD Replikasi = 0.85% (< 2.0%).",
+    decisionQuestion: "Berdasarkan evaluasi kromatogram dan spektrum di atas, apakah uji kesesuaian sistem (SST) HPLC memenuhi syarat Farmakope?",
+    aiPersona: "Supervisor QC yang teliti dan meminta pembuktian matematis kromatografi.",
+    variants: { needsVerification: true, templateId: "T3", day: 1 }
   },
   {
     id: 5,
     code: "STATION 05",
-    area: "Pengelolaan 2 (Penyimpanan & Distribusi)",
-    title: "Suhu Cold Chain, High Alert Medication & LASA",
-    type: "Inspeksi Kepatuhan CDOB / GSP",
-    npcName: "Inspektur Mutu / Auditor Eksternal",
-    npcRole: "Penguji Station CDOB",
-    labObjectTitle: "Kulkas Suhu Terkontrol (2-8C) & Lemari Narkotika",
-    doorShortInstruction: "AUDIT KEPATUHAN PENYIMPANAN OBAT VAKSIN & HIGH-ALERT. PERIKSA LOG SUHU, LABEL LASA, DAN PENATAAN FIFO/FEFO.",
-    scenario: "Pada inspeksi berkala di gudang farmasi, ditemukan chiller vaksin berada pada suhu 11.2°C selama 4 jam akibat pemadaman listrik darurat.",
+    area: "Station Istirahat (Rest Station)",
+    title: "Ruang Istirahat Peserta (Relaksasi)",
+    type: "Istirahat Siklus Ujian",
+    npcName: "Pengawas Koridor",
+    npcRole: "Fasilitator Ujian",
+    labObjectTitle: "Sofa Relaksasi & Air Minum Mineral",
+    doorShortInstruction: "STASIUN ISTIRAHAT: MANFAATKAN WAKTU 10 MENIT UNTUK MERELAKSASI DIRI. TERSEDIA MUSIK INSTRUMEN & TOMBOL MUTE.",
+    scenario: "Station ini adalah stasiun istirahat resmi putaran Day 1. Tidak ada soal ujian, tugas praktikum, maupun lembar kerja wajib. Peserta beristirahat dengan alunan musik prosedural WebAudio lembut.",
     tasks: [
-      "Periksa status indikator Vaccine Vial Monitor (VVM) dan Freeze-Tag vaksin Hepatitis B dan Polio.",
-      "Identifikasi penataan obat High Alert (Elektrolit Konsentrat KCl 7.46%) dan obat LASA (Look-Alike Sound-Alike).",
-      "Buat Berita Acara Karantina dan tindakan perbaikan (CAPA)."
+      "Gunakan waktu istirahat 10 menit untuk menenangkan pikiran dan memulihkan konsentrasi.",
+      "Anda dapat mengatur musik relaksasi menggunakan tombol Musik di HUD atas.",
+      "Bersiaplah menuju Station 06 saat bel pergantian stasiun berbunyi."
     ],
-    competencies: "Penetapan Masalah, Penyelesaian Masalah, Sikap Profesional",
+    competencies: ["Manajemen Stres & Stamina", "Kesiapan Mental Ujian"],
     npcDialogs: [
-      { q: "Tanyakan pembacaan data logger chiller vaksin", a: "Data logger menunjukkan suhu naik bertahap dari 4.5°C ke 11.2°C selama 4 jam 15 menit." },
-      { q: "Periksa lokasi penyimpanan KCl 7.46% di ruang rawat", a: "Ditemukan 5 vial KCl 7.46% tersimpan di rak terbuka bersama Natrium Klorida 0.9% tanpa label High Alert." }
+      { q: "Apakah ada soal yang harus saya kerjakan di stasiun ini?", a: "Tidak ada soal di Station 05. Anda beristirahat penuh selama 10 menit sebelum melanjutkan ke stasiun berikutnya." }
     ],
-    labData: "VVM Vaksin Polio: Kotak bagian dalam masih lebih terang dari lingkaran luar (Tahap 2: Boleh digunakan segera). VVM Vaksin Hepatitis B: Kotak sama gelap dengan lingkaran (Tahap 3: Jangan digunakan!).",
-    decisionQuestion: "Tindakan Apoteker yang paling tepat sesuai pedoman CDOB/Kemenkes adalah:"
+    labData: "Station 05: Fasilitas Relaksasi Kandidat. Timer 10 menit tetap berjalan otomatis untuk menjaga sinkronisasi putaran dengan peserta di stasiun lain.",
+    decisionQuestion: "Station istirahat tidak memiliki pertanyaan keputusan klinis.",
+    aiPersona: "Pengawas ramah yang memastikan peserta beristirahat dengan tenang.",
+    variants: { needsVerification: true, templateId: "T10", day: 1, isRest: true }
   },
   {
     id: 6,
     code: "STATION 06",
-    area: "Pelayanan 1 (Skrining Resep)",
-    title: "Skrining Administratif, Farmasetik & Klinis",
-    type: "Verifikasi Resep & DRP (Drug Related Problems)",
-    npcName: "Dokter Spesialis Penyakit Dalam (Sp.PD)",
-    npcRole: "Kolaborator Interprofesional",
-    labObjectTitle: "Lembar Resep Poliklinik & Rekam Medis",
-    doorShortInstruction: "SKRINING RESEP PASIEN LANSIA DENGAN INTERAKSI OBAT MAYOR (WARFARIN + SIMVASTATIN). HUBUNGI DOKTER PENULIS RESEP.",
-    scenario: "Pasien Tn. Anwar (68 tahun, BB 60 kg) membawa resep pasca-rawat: R/ Warfarin 5 mg tab No. XXX (S 1 dd 1 tab malam), R/ Simvastatin 40 mg No. XXX (S 0-0-1), R/ Asam Mefenamat 500 mg No. XV (S 3 dd 1 tab prn).",
+    area: "Industri Farmasi (Uji Stabilitas)",
+    title: "Pemantauan Climatic Chamber & Stabilitas Sirup",
+    type: "Stabilitas & Validasi",
+    npcName: "Analis Stabilitas QA/QC",
+    npcRole: "Petugas Uji Stabilitas",
+    labObjectTitle: "Climatic Chamber Zona IVB & Sampel Sirup",
+    doorShortInstruction: "BACA SUHU & RH CLIMATIC CHAMBER. CATAT NO BATCH, BUD, & ED PADA LEMBAR KERJA STABILITAS.",
+    scenario: "Industri farmasi sedang melakukan uji stabilitas dipercepat (accelerated stability testing) sediaan sirup antibiotik pada climatic chamber Zona Iklim IVB.",
     tasks: [
-      "Identifikasi interaksi obat mayor antara Warfarin dan Asam Mefenamat (risiko pendarahan gastrointestinal hebat).",
-      "Lakukan konfirmasi telepon ke dokter penulis resep dengan teknik komunikasi SBAR.",
-      "Rekomendasikan analgetik alternatif yang aman bagi pasien yang mengonsumsi antikoagulan."
+      "Baca suhu dan kelembaban relatif (%RH) aktual pada display digital climatic chamber.",
+      "Catat identitas produk sirup (Nomor Batch, tanggal pembuatan, BUD, dan ED).",
+      "Lengkapi worksheet berisi suhu, kelembaban, dan status pemenuhan syarat Zona IVB."
     ],
-    competencies: "Pengumpulan Data, Penetapan Masalah, Komunikasi Efektif, Sikap Profesional",
+    competencies: ["Uji Stabilitas ICH/WHO", "Pemantauan Climatic Chamber", "Penetapan BUD & ED"],
     npcDialogs: [
-      { q: "Hubungi dokter via telepon: sampaikan identitas diri dan tujuan konfirmasi", a: "Halo Apoteker, iya saya dr. Bambang Sp.PD. Ada masalah apa dengan resep Tn. Anwar?" },
-      { q: "Sampaikan rekomendasi penggantian obat analgetik", a: "Terima kasih infonya, saya setuju Asam Mefenamat diganti Parasetamol saja dosis rendah jika nyeri." }
+      { q: "Berapa kondisi standar suhu dan kelembaban untuk uji stabilitas dipercepat Zona IVB?", a: "Kondisi standar Zona IVB uji dipercepat adalah suhu 40°C ± 2°C dengan kelembaban 75% RH ± 5% RH." },
+      { q: "Berapa interval waktu pengujian stabilitas dipercepat?", a: "Titik waktu pengujian dipercepat umumnya adalah bulan ke-0, 1, 2, 3, dan 6." }
     ],
-    labData: "Data Lab Tn. Anwar: Nilai INR saat ini = 2.6 (Target terapeutik: 2.0–3.0). Riwayat: Ulkus peptikum 2 tahun lalu.",
-    decisionQuestion: "Rekomendasi klinis yang wajib Anda berikan kepada dokter adalah:"
+    labData: "Display Climatic Chamber Sensor:\n- Suhu Terukur: 40.2°C (Rentang Spesifikasi: 40°C ± 2°C -> MEMENUHI SYARAT).\n- Kelembaban Terukur: 74.8% RH (Rentang Spesifikasi: 75% RH ± 5% RH -> MEMENUHI SYARAT).\n- Sampel Produk: Sirup Sefadroksil 125 mg/5 mL (No Batch: SF24018, Tgl Produksi: 10 Jan 2024, ED: Jan 2026, BUD setelah rekonstitusi: 7 hari suhu ruang / 14 hari pendingin).",
+    decisionQuestion: "Berdasarkan pembacaan instrumen chamber, apakah kondisi penyimpanan uji stabilitas dipercepat sirup telah memenuhi pedoman Zona IVB?",
+    aiPersona: "Analis stabilitas industri farmasi yang mengevaluasi parameter lingkungan penyimpanan.",
+    variants: { needsVerification: true, templateId: "T1", day: 1 }
   },
   {
     id: 7,
     code: "STATION 07",
-    area: "Pelayanan 2 (Konseling Swamedikasi)",
-    title: "Konseling Pasien Swamedikasi (WWHAM)",
-    type: "Simulasi Pasien Standar di Apotek",
-    npcName: "Ibu Maya (32 Tahun) — Pasien Standar",
-    npcRole: "Pasien Apotek (Ibu Rumah Tangga)",
-    labObjectTitle: "Rak Obat Bebas Terbatas (W-Line) & Brosur",
-    doorShortInstruction: "GALI KELUHAN PASIEN BATUK BERDAHAK DENGAN METODE WWHAM. PILIH OBAT BEBAS TERBATAS & BERIKAN EDUKASI TERAPI NON-OBAT.",
-    scenario: "Ibu Maya datang ke apotek ingin membeli obat batuk untuk dirinya sendiri yang sedang menyusui bayi berusia 3 bulan.",
+    area: "Pelayanan Farmasi (Compounding)",
+    title: "Rekonstitusi Sirup Kering & Etiket Sediaan",
+    type: "Peracikan & Dispensing",
+    npcName: "Ibu Pasien Pediatrik",
+    npcRole: "Keluarga Pasien",
+    labObjectTitle: "Botol Sirup Kering, Beaker Glass Skala Volume & Etiket",
+    doorShortInstruction: "WAJIB HITUNG DOSIS UMUR SEBELUM UKUR AIR BEAKER GLASS. PILIH ETIKET PUTIH (ORAL) ATAU BIRU (LUAR).",
+    scenario: "Seorang anak usia 4 tahun (berat badan 16 kg) diresepkan sirup kering amoksisilin 125 mg/5 mL. Peserta wajib menghitung dosis umur secara akurat SEBELUM melakukan pengukuran volume air rekonstitusi di beaker glass, serta memilih etiket yang tepat.",
     tasks: [
-      "Gali informasi pasien menggunakan metode WWHAM (Who, What, How long, Action taken, Medication).",
-      "Pilihkan sediaan obat batuk bebas/bebas terbatas yang aman untuk ibu menyusui (ekspektoran Gliseril Guaiakolat).",
-      "Berikan informasi dosis, cara pemakaian, efek samping, dan terapi non-farmakologis."
+      "Lakukan perhitungan dosis lazim pediatrik berdasarkan umur (4 tahun) dan berat badan sebelum tindakan rekonstitusi.",
+      "Gunakan beaker glass interaktif untuk menakar volume air matang (akuades) tepat 60 mL.",
+      "Pilih etiket yang benar (Etiket Putih untuk sirup obat dalam, bukan Biru untuk obat luar) dan sertakan penanda Beyond Use Date (BUD)."
     ],
-    competencies: "Pengumpulan Data, Penyelesaian Masalah, Komunikasi Efektif, Sikap Profesional",
+    competencies: ["Perhitungan Dosis Anak", "Teknik Rekonstitusi Sirup Kering", "Etiket & Penandaan Farmasi"],
     npcDialogs: [
-      { q: "Tanyakan untuk siapa obat ini dan apa gejala utamanya", a: "Untuk saya sendiri Apoteker. Batuknya berdahak sudah 3 hari, tenggorokan gatal, tidak ada demam, tapi saya sedang menyusui bayi usia 3 bulan." },
-      { q: "Tanyakan apakah sudah meminum obat lain sebelumnya", a: "Belum minum obat apapun, baru minum teh hangat dan madu tapi dahak masih susah keluar." }
+      { q: "Berapa umur dan berat badan anak Ibu saat ini?", a: "Anak saya berumur 4 tahun pas, berat badannya sekitar 16 kg." },
+      { q: "Apakah anak Ibu pernah mengalami reaksi alergi obat sebelumnya?", a: "Belum pernah alergi amoksisilin atau obat lainnya, baru pertama kali sakit radang tenggorokan ini." }
     ],
-    labData: "Kondisi Khusus: Ibu menyusui (Laktasi, Bayi 3 bulan). Kontraindikasi: Antitusif golongan Dekstrometorfan dosis tinggi atau Kodein.",
-    decisionQuestion: "Obat batuk dan anjuran manakah yang paling rasional untuk Ibu Maya?"
+    labData: "Resep Dokter:\nR/ Amoxicillin dry syrup 125 mg/5 mL fl No. I\nS 3 dd 1 cth (5 mL) prn demam/radang\nPro: An. Dinda (4 tahun, 16 kg)\nPetunjuk Pabrik: Tambahkan air matang hingga tanda batas (total volume rekonstitusi 60 mL). Kocok homogen sebelum diminum. Simpan di tempat sejuk (BUD 7 hari).",
+    decisionQuestion: "Berapa dosis sekali minum (mg) untuk anak 4 tahun tersebut dan etiket warna apa yang wajib ditempelkan pada botol sirup?",
+    aiPersona: "Ibu muda yang cemas dan meminta instruksi cara meminumkan sirup kering kepada anaknya.",
+    variants: { needsVerification: true, templateId: "T8", day: 1 }
   },
   {
     id: 8,
     code: "STATION 08",
-    area: "Pelayanan 3 (Compounding & Dispensing)",
-    title: "Peracikan Puyer Pediatrik & Perhitungan BUD",
-    type: "Praktik Peracikan di Laboratorium Apotek",
-    npcName: "Penguji Station Compounding",
-    npcRole: "Observasi Teknik Peracikan & Etiket",
-    labObjectTitle: "Mortir-Stamper, Kertas Perkamen & Botol Sirup Kering",
-    doorShortInstruction: "HITUNG JUMLAH TABLET KEBUTUHAN PUYER DTD. SIAPKAN PERACIKAN, ETIKET PUTIH, DAN TETAPKAN BEYOND USE DATE (BUD).",
-    scenario: "Anda menerima resep racikan puyer untuk anak (BB 15 kg): R/ Parasetamol 150 mg, m.f. pulv. dtd No. X (S 3 dd 1 pulv prn demam). Tersedia tablet Parasetamol 500 mg di apotek.",
+    area: "Pengelolaan Rumah Sakit",
+    title: "Evaluasi Pemakaian Obat 1 Tahun & Restok PBF",
+    type: "Manajemen Farmasi RS",
+    npcName: "Perwakilan Pedagang Besar Farmasi (PBF)",
+    npcRole: "Mitra PBF Rumah Sakit",
+    labObjectTitle: "Laporan Pemakaian Obat 1 Tahun & Surat Perjanjian Kerjasama",
+    doorShortInstruction: "EVALUASI KONSUMSI OBAT 1 TAHUN. CEK RESTOK & VERIFIKASI DRAF SURAT KERJASAMA PBF.",
+    scenario: "Kepala Instalasi Farmasi Rumah Sakit sedang mengevaluasi laporan konsumsi obat antibiotik dan analgesik selama 1 tahun terakhir untuk menentukan kuantum pengadaan, buffer stock, serta memvalidasi surat kerjasama dengan PBF resmi.",
     tasks: [
-      "Hitung jumlah tablet Parasetamol 500 mg yang dibutuhkan untuk membuat 10 bungkus puyer (dtd).",
-      "Siapkan peracikan, kemasan, etiket putih (obat dalam), dan salinan resep.",
-      "Tetapkan Beyond Use Date (BUD) sediaan puyer racikan sesuai pedoman USP/Farmakope."
+      "Pelajari data pemakaian obat riil selama 12 bulan terakhir beserta sisa stok akhir tahun.",
+      "Hitung kebutuhan restok pengadaan dengan memperhitungkan lead time dan safety stock.",
+      "Periksa klausul legalitas dan jaminan mutu pada draf Surat Perjanjian Kerjasama dengan PBF rekanan."
     ],
-    competencies: "Penetapan Masalah, Penyelesaian Masalah, Pencatatan & Pelaporan, Sikap Profesional",
+    competencies: ["Metode Konsumsi Pengadaan", "Perhitungan Reorder Point & Safety Stock", "Legalitas Kerjasama PBF"],
     npcDialogs: [
-      { q: "Periksa tanggal kedaluwarsa tablet Parasetamol 500 mg di wadah asli", a: "Tablet Parasetamol 500 mg pada botol pabrik memiliki sisa masa kedaluwarsa 24 bulan (2 tahun)." },
-      { q: "Konfirmasi ketersediaan kertas perkamen dan etiket", a: "Kertas perkamen, plastik klip obat, dan etiket putih untuk penggunaan oral sudah siap di meja." }
+      { q: "Berapa rata-rata lead time pengiriman obat dari PBF Anda ke RS?", a: "Lead time pengiriman kami rata-rata 3 hari kerja untuk obat reguler dan 24 jam untuk kondisi cito/emergensi." },
+      { q: "Apakah PBF dapat menjamin batas kadaluwarsa obat minimal 2 tahun saat dikirimkan?", a: "Tentu, dalam surat kerjasama tercantum klausul jaminan ED minimal 24 bulan dan jaminan retur obat 3 bulan sebelum ED." }
     ],
-    labData: "Resep bertanda 'dtd' (da tales doses = berikan sekian takaran): 150 mg x 10 bungkus = 1.500 mg total Parasetamol. Tablet tersedia: 500 mg.",
-    decisionQuestion: "Berapa jumlah tablet Parasetamol 500 mg yang diambil dan berapa BUD maksimal puyer tersebut?"
+    labData: "Rekap Penggunaan Obat RS 1 Tahun (Seftriakson 1g Injeksi):\n- Total Konsumsi 1 Tahun: 14.400 vial (Rata-rata 1.200 vial/bulan).\n- Lead Time PBF: 0.5 bulan (15 hari).\n- Buffer / Safety Stock yang ditetapkan: 600 vial.\n- Sisa Stok Saat Ini: 400 vial (Status: DI BAWAH REORDER POINT -> WAJIB SEGERA RESTOK).",
+    decisionQuestion: "Berapakah jumlah vial Seftriakson 1g yang harus segera dipesan kepada PBF untuk memenuhi kebutuhan 3 bulan ke depan beserta safety stock?",
+    aiPersona: "Account Executive PBF resmi yang siap mendiskusikan klausul kontrak pasokan obat ke rumah sakit.",
+    variants: { needsVerification: true, templateId: "T4", day: 1 }
   },
   {
     id: 9,
     code: "STATION 09",
-    area: "Pelayanan 4 (Dispensing KIE & MESO)",
-    title: "Dispensing (KIE Alat Khusus Insulin) & Pelaporan MESO",
-    type: "Interaktif (Konseling Pasien & Pelaporan MESO)",
-    npcName: "Ny. Ratna (48 Tahun) — Pasien DM & Hipertensi",
-    npcRole: "Pasien Standar (Konseling Pen Insulin)",
-    labObjectTitle: "FlexPen Insulin Glargine, Jarum & Form MESO",
-    doorShortInstruction: "DEMONSTRASIKAN CARA PENGGUNAAN PEN INSULIN & PENYIMPANANNYA. CATAT EFEK SAMPING BATUK KERING ACEi PADA FORM MESO.",
-    scenario: "Ny. Ratna datang menebus resep Insulin Glargine Pen pertama kalinya dan mengeluhkan batuk kering terus-menerus sejak rutin meminum Kaptopril 25 mg.",
+    area: "Industri Farmasi (QC Disolusi)",
+    title: "Uji Disolusi Terbanding & Keputusan Karantina Bets",
+    type: "QC Disolusi & Pelepasan Obat",
+    npcName: "Apoteker Penanggung Jawab QA/QC",
+    npcRole: "Kepala Pemastian Mutu",
+    labObjectTitle: "Alat Disolusi Tipe 2 (Dayung) & Profil Pelepasan",
+    doorShortInstruction: "HITUNG NILAI FAKTOR KEMIRIPAN (F2) / PELEPASAN Q. TENTUKAN KELAYAKAN LOLOS KARANTINA BETS.",
+    scenario: "Sebuah bets produksi tablet Furosemid 40 mg sedang berada di bawah status karantina menunggu hasil uji disolusi terbanding terhadap produk inovator. Peserta wajib menghitung formula kemiripan dan memutuskan apakah bets dapat diloloskan (rilis) atau ditolak.",
     tasks: [
-      "Berikan KIE langkah penggunaan Pen Insulin (pasang jarum, priming 2 unit, suntik subkutan 90 derajat, tahan 10 detik).",
-      "Identifikasi keluhan batuk kering akibat Kaptopril menggunakan Algoritma Naranjo dan isi Form Kuning MESO.",
-      "Rekomendasikan konsultasi ke dokter untuk peralihan Kaptopril (ACEi) ke golongan ARB."
+      "Kumpulkan data persentase zat aktif terlarut pada menit ke-10, 15, 30, dan 45.",
+      "Gunakan rumus faktor kemiripan f2 atau verifikasi nilai persentase pelepasan Q.",
+      "Tetapkan keputusan status karantina: Lolos Karantina (Rilis Bets) atau Karantina Ditolak (Investigasi OOS)."
     ],
-    competencies: "Pengumpulan Data, Penetapan Masalah, Penyelesaian Masalah, Komunikasi Efektif",
+    competencies: ["Uji Disolusi Terbanding (F2)", "Evaluasi Ekivalensi In Vitro", "Keputusan Rilis / Tolak Karantina"],
     npcDialogs: [
-      { q: "Gali riwayat batuk kering pasien untuk penilaian Algoritma Naranjo", a: "Batuk kering tanpa dahak ini muncul 5 hari sejak saya rutin minum obat tensi Kaptopril 25 mg." },
-      { q: "Edukasi cara penyimpanan insulin pen sebelum dan sesudah dibuka", a: "Baik Bu/Pak Apoteker, jadi pen yang belum dipakai disimpan di kulkas (2–8°C), sedangkan yang sedang dipakai disimpan di suhu ruang maksimal 28 hari ya." }
+      { q: "Apa kriteria penerimaan nilai f2 agar sediaan dinyatakan ekivalen in vitro?", a: "Nilai f2 harus berada di antara 50 sampai 100 (50 <= f2 <= 100) dengan perbedaan persen terdisolusi < 10% di setiap titik waktu." },
+      { q: "Kapan keputusan karantina dapat dicabut untuk merilis produk ke pasar?", a: "Status karantina baru boleh dicabut setelah seluruh parameter mutu (disolusi, kadar, keseragaman sediaan) memenuhi spesifikasi Farmakope." }
     ],
-    labData: "Efek Samping Obat: Batuk kering persisten akibat akumulasi bradikinin oleh Kaptopril (Skor Naranjo = 7 / Probable). BUD Pen saat digunakan = 28 hari suhu ruang.",
-    decisionQuestion: "Manakah paket tindakan KIE dan MESO yang lengkap dan tepat untuk Ny. Ratna?"
+    labData: "Data Uji Disolusi Tablet Furosemid (Media Buffer Fosfat pH 6.8):\n- Menit 15: Inovator 68%, Produk Uji 65%\n- Menit 30: Inovator 85%, Produk Uji 82%\n- Menit 45: Inovator 96%, Produk Uji 94%\n- Perhitungan Matematis: Nilai f2 = 64.2 (> 50). Nilai Q menit 30 = 82% (Syarat FI VI: Q > 80%).",
+    decisionQuestion: "Berdasarkan hasil kalkulasi nilai f2 = 64.2 dan Q30 = 82%, apakah status karantina bets tablet Furosemid tersebut dapat diloloskan untuk rilis?",
+    aiPersona: "Kepala Pemastian Mutu (QA) yang tegas dan mensyaratkan kepatuhan regulasi CPOB.",
+    variants: { needsVerification: true, templateId: "T3", day: 1 }
   },
   {
     id: 10,
     code: "STATION 10",
-    area: "Station Istirahat (Rest Station)",
-    title: "Station Istirahat (Tanpa Soal Ujian)",
-    type: "Ruang Jeda Resmi (1 Putaran Waktu)",
-    npcName: "Pengawas Ruangan Istirahat",
-    npcRole: "Tidak Ada Penilaian di Station Ini",
-    labObjectTitle: "Kursi Sofa Istirahat & Air Mineral",
-    doorShortInstruction: "STATION ISTIRAHAT RESMI. DUDUK BERISTIRAHAT DENGAN TERTIB SAMPAI SINYAL BEL ROTASI BERIKUTNYA BERBUNYI.",
-    scenario: "Selamat! Anda berada di Station Istirahat (1 dari 10 station dalam cetak biru UKMPPAI OSCE). Di station ini tidak terdapat soal ujian. Gunakan waktu ini untuk menenangkan pikiran.",
+    area: "Pelayanan Farmasi (Apotek)",
+    title: "Skrining Resep Interaksi Obat & Konsultasi Dokter",
+    type: "Skrining Resep & E-Book Referensi",
+    npcName: "dr. Hendra, Sp.PD (Dokter Penulis Resep) / Apoteker Senior",
+    npcRole: "Dokter Penulis Resep & Apoteker Supervisor",
+    labObjectTitle: "Resep Pasien Geriatri & 3 E-Book Referensi Digital",
+    doorShortInstruction: "TELAAH INTERAKSI RESEP MENGGUNAKAN 3 E-BOOK. KONFIRMASI PENGGANTIAN OBAT KE DOKTER/APOTEKER.",
+    scenario: "Apotek menerima resep untuk pasien lansia hipertensi yang berisi kombinasi Kaptopril dan Kalium Diklofenak. Terdapat interaksi klinis yang merugikan. Peserta menelaah referensi pada 3 e-book (FI VI, MIMS, Stockley) dan mengonfirmasi penggantian obat kepada dokter/apoteker.",
     tasks: [
-      "Duduk beristirahat dan mengatur pernapasan.",
-      "Menjaga ketenangan dan tidak berkomunikasi dengan peserta lain.",
-      "Menunggu sinyal bel untuk melanjutkan rotasi."
+      "Buka 3 E-Book Referensi Digital (Farmakope Indonesia VI, MIMS, Stockley's Drug Interactions) melalui tombol referensi di HUD.",
+      "Identifikasi interaksi farmakodinamik antara ACE Inhibitor (Kaptopril) dan NSAID (Kalium Diklofenak).",
+      "Lakukan komunikasi konfirmasi kepada dokter penulis resep untuk merekomendasikan substitusi analgesik yang aman (Parasetamol)."
     ],
-    competencies: "Sikap dan Perilaku Profesional (Ketertiban Ujian)",
+    competencies: ["Skrining Resep & Interaksi Obat", "Pemanfaatan E-Book Referensi Klinis", "Komunikasi Interprofesional Dokter-Apoteker"],
     npcDialogs: [
-      { q: "Sapa pengawas ruang istirahat", a: "Silakan beristirahat dengan tenang. Anda telah bekerja dengan baik, tetap fokus untuk station selanjutnya." }
+      { q: "Selamat siang Dok, saya ingin mengonfirmasi resep Kaptopril dan Kalium Diklofenak untuk Tn. Sastro.", a: "Selamat siang Apoteker. Ada masalah apa dengan resep pasien saya tersebut?" },
+      { q: "Kalium Diklofenak berinteraksi dengan Kaptopril menurunkan efek antihipertensi dan meningkatkan risiko gagal ginjal akut pada lansia. Kami merekomendasikan Parasetamol.", a: "Terima kasih atas telaah interaksinya Apoteker. Saya setuju, tolong ganti Kalium Diklofenak dengan Parasetamol 500 mg 3 kali sehari bila nyeri." }
     ],
-    labData: "Station Istirahat: Sesuai Blueprint UKAI OSCE, 1 putaran terdiri dari 9 station soal dan 1 station istirahat (total 10 station).",
-    decisionQuestion: "Konfirmasi kesiapan Anda di Station Istirahat:"
+    labData: "Resep Masuk di Apotek:\ndr. Hendra, Sp.PD (SIP: 445/SIP/2023)\nR/ Captopril 25 mg tab No. LX\n   S 2 dd tab 1 ac\nR/ Kalium Diklofenak 50 mg tab No. XX\n   S 2 dd tab 1 pc prn nyeri sendi\nPro: Tn. Sastro (68 tahun, Riwayat Hipertensi 8 tahun, eGFR: 52 mL/min).\nReferensi: 3 E-Book tersedia di HUD (FI VI, MIMS, Stockley).",
+    decisionQuestion: "Berdasarkan penelusuran 3 e-book referensi, apakah rekomendasi klinis yang tepat untuk dikonfirmasikan kepada dokter penulis resep?",
+    aiPersona: "dr. Hendra, Sp.PD yang menghargai telaah ilmiah apoteker berbasis bukti e-book referensi.",
+    variants: { needsVerification: true, templateId: "T7", day: 1 }
   }
 ];
 
-// =========================================================================
-// AI PERSONA & VARIAN STATION (UNTUK ADEGAN 3D & DIALOG NPC)
-// =========================================================================
-const STATION_ENRICHMENTS = [
-  { // Station 1
-    aiPersona: {
-      emotion: "Tegas & Analitis",
-      greeting: "Selamat pagi Apoteker. Emulsi minyak ikan bets percobaan mengalami creaming. Silakan tanyakan data uji stabilitas atau laporkan perhitungan HLB Anda.",
-      hiddenFacts: [
-        { keywords: ["sentrifugasi", "stabilitas", "pisah", "creaming", "rpm"], fact: "Pemisahan fase terjadi setelah sentrifugasi 3.000 rpm selama 30 menit karena HLB surfaktan sebelumnya hanya 8.5.", points: 10 },
-        { keywords: ["organoleptik", "viskositas", "rasa", "anak", "target"], fact: "Target viskositas adalah 150–250 cP dengan tipe O/W rasa jeruk manis.", points: 10 }
-      ]
-    },
-    variants: [
-      { variantCode: "VAR-A", targetHLB: 12.0, totalEmul: 5.0 },
-      { variantCode: "VAR-B", targetHLB: 12.0, totalEmul: 5.0 }
-    ]
-  },
-  { // Station 2
-    aiPersona: {
-      emotion: "Khawatir (Target Produksi Mendesak)",
-      greeting: "Apoteker, mesin cetak rotary sedang dihentikan sementara karena 14% tablet Parasetamol mengalami capping. Apa yang perlu Anda periksa?",
-      hiddenFacts: [
-        { keywords: ["lod", "kadar air", "kering", "kelembapan", "granul"], fact: "Hasil LOD granul hanya 0.4%, jauh di bawah spesifikasi 1.5–2.5% sehingga daya ikat antar-granul lemah.", points: 10 },
-        { keywords: ["kecepatan", "rpm", "kompresi", "pra", "udara"], fact: "Mesin dipacu pada 55 rpm dan pre-compression force = 0 kN sehingga udara terjebak di dalam die.", points: 10 }
-      ]
-    }
-  },
-  { // Station 3
-    aiPersona: {
-      emotion: "Teliti & Kooperatif",
-      greeting: "Halo Apoteker QA, injeksi sampel Amoksisilin bets B240801 sudah selesai di HPLC. Silakan periksa kesesuaian sistem dan integrasikan puncaknya.",
-      hiddenFacts: [
-        { keywords: ["resolusi", "tailing", "rsd", "kesesuaian", "sistem"], fact: "Resolusi puncak = 2.4, Tailing factor = 1.1, dan %RSD 5 kali injeksi standar = 0.8% (Memenuhi Syarat).", points: 10 },
-        { keywords: ["pengenceran", "bobot", "sampel", "standar", "area"], fact: "Luas area sampel 845.210 uAU*s dibanding standar 500 ppm sebesar 824.600 uAU*s.", points: 10 }
-      ]
-    }
-  },
-  { // Station 4
-    aiPersona: {
-      emotion: "Serius (Defisit Anggaran Rp 300 Juta)",
-      greeting: "Apoteker, direksi meminta kita memangkas pengajuan anggaran obat sebesar Rp 300 Juta hari ini tanpa menyebabkan kekosongan obat emergensi.",
-      hiddenFacts: [
-        { keywords: ["konsumsi", "anggaran", "data", "investasi", "abc"], fact: "Kelompok VA (Epinefrin, Insulin, Oksitosin) menyerap Rp 450 Juta, sedangkan kelompok NC (Multivitamin & Suplemen Enzim) mencapai Rp 320 Juta.", points: 10 },
-        { keywords: ["alternatif", "formularium", "konsinyasi", "pengganti"], fact: "Tersedia multivitamin oral generik sehingga injeksi vitamin non-esensial (NC) aman untuk diefisiensikan.", points: 10 }
-      ]
-    }
-  },
-  { // Station 5
-    aiPersona: {
-      emotion: "Kritis & Objektif (Auditor CDOB)",
-      greeting: "Saya menemukan suhu chiller vaksin sempat menyentuh 11.2°C dan ada vial KCl pekat di rak terbuka. Jelaskan tindakan korektif Anda!",
-      hiddenFacts: [
-        { keywords: ["logger", "suhu", "jam", "listrik", "vvm"], fact: "VVM Vaksin Hepatitis B sudah berubah sama gelap dengan lingkaran luar (Tahap 3 / rusak), sedangkan Vaksin Polio masih Tahap 2.", points: 10 },
-        { keywords: ["kcl", "high alert", "kalium", "lasa", "lemari"], fact: "5 vial KCl 7.46% ditemukan bercampur dengan NaCl 0.9% tanpa stiker merah High Alert.", points: 10 }
-      ]
-    }
-  },
-  { // Station 6
-    aiPersona: {
-      emotion: "Sibuk namun Terbuka terhadap Bukti Klinis",
-      greeting: "Halo Apoteker, saya dr. Bambang Sp.PD. Ada yang perlu dikonfirmasi terkait resep pasien saya, Tn. Anwar?",
-      hiddenFacts: [
-        { keywords: ["sbar", "interaksi", "warfarin", "mefenamat", "pendarahan", "perdarahan", "inr"], fact: "Benar Apoteker, nilai INR Tn. Anwar 2.6 dan beliau punya riwayat tukak lambung 2 tahun lalu.", points: 10 },
-        { keywords: ["parasetamol", "ganti", "rekomendasi", "alternatif"], fact: "Saya setuju Asam Mefenamat dihentikan dan diganti Parasetamol 500 mg bila nyeri saja.", points: 10 }
-      ]
-    }
-  },
-  { // Station 7
-    aiPersona: {
-      emotion: "Cemas & Ingin Cepat Sembuh",
-      greeting: "Selamat siang Apoteker, saya mau beli obat batuk yang paling ampuh dong, tenggorokan saya gatal dan batuk terus.",
-      hiddenFacts: [
-        { keywords: ["siapa", "gejala", "dahak", "kering", "lama", "berapa hari"], fact: "Obatnya untuk saya sendiri, batuknya berdahak kental sudah 3 hari, tidak ada demam.", points: 10 },
-        { keywords: ["hamil", "menyusui", "kondisi", "bayi", "obat lain"], fact: "Oh iya Apoteker, saya sedang menyusui bayi saya yang baru berusia 3 bulan. Belum minum obat apa-apa.", points: 15 }
-      ]
-    }
-  },
-  { // Station 8
-    aiPersona: {
-      emotion: "Tenang & Mengamati (Penguji Compounding)",
-      greeting: "Silakan lakukan perhitungan kebutuhan tablet untuk resep puyer DTD ini, timbang di timbangan virtual, dan tetapkan BUD-nya.",
-      hiddenFacts: [
-        { keywords: ["ed", "kedaluwarsa", "expired", "botol", "pabrik"], fact: "Tanggal kedaluwarsa tablet Parasetamol 500 mg pada wadah asli masih 24 bulan lagi.", points: 10 },
-        { keywords: ["etiket", "perkamen", "bud", "simpan"], fact: "Gunakan etiket putih untuk sediaan oral dan hitung 25% dari sisa ED atau maksimal 180 hari.", points: 10 }
-      ]
-    }
-  },
-  { // Station 9
-    aiPersona: {
-      emotion: "Bingung & Batuk Kering Sesekali",
-      greeting: "Uhuk.. Permisi Apoteker, saya baru pertama kali dapat resep suntikan pen insulin ini, saya takut salah pakai. Terus kenapa ya saya batuk kering terus?",
-      hiddenFacts: [
-        { keywords: ["kaptopril", "tensi", "batuk", "kapan", "mulai", "naranjo"], fact: "Batuk kering tanpa dahak ini muncul 5 hari sejak saya rutin minum obat tensi Kaptopril 25 mg.", points: 10 },
-        { keywords: ["simpan", "kulkas", "suhu ruang", "jarum", "suntik"], fact: "Saya belum tahu cara pasang jarum dan apakah pen yang sedang dipakai harus masuk kulkas atau suhu ruang.", points: 10 }
-      ]
-    }
-  },
-  { // Station 10
-    aiPersona: {
-      emotion: "Ramah",
-      greeting: "Silakan duduk beristirahat dengan tenang sambil menunggu bel rotasi berikutnya.",
-      hiddenFacts: []
-    }
-  }
-];
-
-DEFAULT_STATIONS.forEach((st, idx) => {
-  const enrich = STATION_ENRICHMENTS[idx] || {};
-  st.aiPersona = enrich.aiPersona || { emotion: "Netral", greeting: "Silakan mulai.", hiddenFacts: [] };
-  st.variants = enrich.variants || [];
-});
-
-// =========================================================================
-// METADATA ALTERNATIF KORIDOR B (WING 1)
-// =========================================================================
+// Deep copy untuk Koridor B
 const DEFAULT_STATIONS_WING_B = JSON.parse(JSON.stringify(DEFAULT_STATIONS));
 
-if (DEFAULT_STATIONS_WING_B[0]) {
-  DEFAULT_STATIONS_WING_B[0].title = "R&D Sediaan Suspensi Antasida (Suspending Agent & Viskositas)";
-  DEFAULT_STATIONS_WING_B[0].doorShortInstruction = "EVALUASI LAJU ENDAP & FLOKULASI SUSPENSI ANTASIDA. HITUNG KONSENTRASI SUSPENDING AGENT PGS & XANTHAN GUM.";
-  DEFAULT_STATIONS_WING_B[0].scenario = "Anda adalah Apoteker R&D yang merancang formula suspensi antasida (Alumunium Hidroksida & Magnesium Hidroksida). Formula mengalami caking keras yang sulit diredispersi.";
-  DEFAULT_STATIONS_WING_B[0].decisionQuestion = "Sistem suspensi apa dan kombinasi pensuspensi yang paling tepat untuk mencegah caking?";
-}
-if (DEFAULT_STATIONS_WING_B[1]) {
-  DEFAULT_STATIONS_WING_B[1].title = "Manufaktur Kapsul Keras & Uji Keseragaman Bobot (IPC)";
-  DEFAULT_STATIONS_WING_B[1].doorShortInstruction = "ANALISIS PENYEBAB KERAGAMAN BOBOT KAPSUL CEFADROXIL PADA MESIN FILLING OTOMATIS.";
-  DEFAULT_STATIONS_WING_B[1].decisionQuestion = "Langkah optimalisasi mesin pengisi kapsul (dosator) untuk mengatasi variasi bobot adalah:";
-}
-if (DEFAULT_STATIONS_WING_B[2]) {
-  DEFAULT_STATIONS_WING_B[2].title = "QC Spektrofotometri UV-Vis & Uji Disolusi Terbanding (F2)";
-  DEFAULT_STATIONS_WING_B[2].doorShortInstruction = "HITUNG NILAI FAKTOR KEMIRIPAN (F2) PADA UJI DISOLUSI TERBANDING TABLET FUROSEMID.";
-  DEFAULT_STATIONS_WING_B[2].decisionQuestion = "Berapa kesimpulan nilai f2 jika profil pelepasan obat uji mendekati obat inovator (f2 = 64.2)?";
-}
+// Multi-Wing Store
+const STATIONS_WINGS = [
+  JSON.parse(JSON.stringify(DEFAULT_STATIONS)),
+  JSON.parse(JSON.stringify(DEFAULT_STATIONS_WING_B))
+];
 
-// Bank Metadata per Koridor (Wing 0 = Koridor A, Wing 1 = Koridor B)
-const STATIONS_WINGS = {
-  0: JSON.parse(JSON.stringify(DEFAULT_STATIONS)),
-  1: JSON.parse(JSON.stringify(DEFAULT_STATIONS_WING_B))
-};
-
-let STATIONS = JSON.parse(JSON.stringify(DEFAULT_STATIONS));
+// Active Pointer
+let STATIONS = STATIONS_WINGS[0];
 
 function syncActiveStations(wing = 0) {
-  const targetWing = (wing === 1) ? 1 : 0;
-  const currentSet = STATIONS_WINGS[targetWing] || STATIONS_WINGS[0];
-  for (let i = 0; i < currentSet.length; i++) {
-    STATIONS[i] = JSON.parse(JSON.stringify(currentSet[i]));
+  const w = (wing === 1) ? 1 : 0;
+  STATIONS = STATIONS_WINGS[w];
+  if (typeof state !== "undefined" && state.stationProgress) {
+    state.stationProgress = STATIONS.map(() => ({
+      completed: false,
+      dialogDone: false,
+      labDone: false,
+      decisionDone: false,
+      score: 0
+    }));
   }
   return STATIONS;
 }
