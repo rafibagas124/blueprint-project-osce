@@ -74,6 +74,15 @@ if (process.env.NODE_ENV === "production") {
     throw new Error("FATAL: JWT_SECRET wajib minimal 32 karakter di production.");
   }
 }
+
+if (IS_VERCEL) {
+  if (!process.env.JWT_SECRET) {
+    console.warn("[PERINGATAN VERCEL] JWT_SECRET tidak dikonfigurasi! Setiap instance serverless akan menggunakan kunci acak sementara yang berbeda. Sesi pengguna akan rusak antar-instance/cold-start. Harap set JWT_SECRET minimal 32 karakter pada dashboard Vercel.");
+  } else if (process.env.JWT_SECRET.length < 32) {
+    console.warn("[PERINGATAN VERCEL] JWT_SECRET kurang dari 32 karakter. Disarankan minimal 32 karakter demi keamanan.");
+  }
+}
+
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString("hex");
 
 const AI_PROVIDER = (process.env.AI_PROVIDER || "gemini").toLowerCase();
@@ -85,6 +94,39 @@ const AI_MAX_TURNS = parseInt(process.env.AI_MAX_TURNS_PER_STATION || "25", 10);
 const FLUSH_MS = 100; // 10 Hz Server-Authoritative Position Sync
 const STORE_DRIVER = IS_VERCEL ? "memory" : process.env.STORE_DRIVER || "file";
 const store = getStore(STORE_DRIVER);
+
+// --------------------------------------------- Bootstrap Assessor (Cold-Start) ---
+// Memungkinkan login normal asesor di lingkungan serverless MemoryStore (Vercel)
+async function bootstrapAssessorIfConfigured() {
+  const username = process.env.BOOTSTRAP_ASSESSOR_USERNAME?.trim().toLowerCase();
+  const passwordHash = process.env.BOOTSTRAP_ASSESSOR_PASSWORD_HASH?.trim();
+  if (username && passwordHash) {
+    try {
+      const existing = await store.findAssessorByUsername(username);
+      if (!existing) {
+        await store.saveAssessor({
+          username,
+          passwordHash,
+          nama: "Asesor Terverifikasi (Bootstrap)",
+          role: "assessor",
+          createdAt: new Date().toISOString()
+        });
+        console.log(`[BOOTSTRAP] Akun asesor '${username}' berhasil didaftarkan ke store.`);
+      }
+    } catch (err) {
+      console.error("[BOOTSTRAP ERROR] Gagal mendaftarkan bootstrap assessor:", err.message);
+    }
+  }
+}
+bootstrapAssessorIfConfigured();
+
+// Helper perbandingan waktu-aman (timing-safe) untuk membandingkan secret
+function constantTimeCompare(a, b) {
+  if (typeof a !== "string" || typeof b !== "string") return false;
+  const hashA = crypto.createHash("sha256").update(a).digest();
+  const hashB = crypto.createHash("sha256").update(b).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
 
 // --------------------------------------------------------- JWT Helper ---
 function signJwt(payload, expiresIn = "8h") {
@@ -622,6 +664,101 @@ app.post("/api/auth/login-assessor", loginLimiter, async (req, res) => {
   });
 });
 
+// Endpoint Akses Developer Maintenance (Link Khusus - Aman Secara Default)
+app.post("/api/auth/dev-access", loginLimiter, async (req, res) => {
+  const isProd = process.env.NODE_ENV === "production" || process.env.VERCEL_ENV === "production";
+  const allowProd = process.env.DEV_ACCESS_ALLOW_PRODUCTION === "true";
+  const secretConfig = process.env.DEV_ACCESS_SECRET;
+  const isEnabled = Boolean(secretConfig && secretConfig.length >= 32 && (!isProd || allowProd));
+
+  // Saat nonaktif: balas 404 yang identik dengan rute tidak ada (tidak membocorkan keberadaan fitur)
+  if (!isEnabled) {
+    return res.status(404).send("Not Found");
+  }
+
+  const clientIp = getClientIp(req);
+  const lockKey = "dev_access";
+
+  if (isIdentifierLocked(clientIp, lockKey)) {
+    return res.status(429).json({ error: "Terlalu banyak percobaan akses developer gagal dari perangkat Anda. Coba lagi dalam 5 menit." });
+  }
+
+  const { secret, as } = req.body || {};
+  const targetRole = as === "assessor" ? "assessor" : "student";
+
+  if (!secret || typeof secret !== "string" || !constantTimeCompare(secret, secretConfig)) {
+    recordLoginFailure(clientIp, lockKey);
+    return res.status(401).json({ error: "Akses developer tidak valid." });
+  }
+
+  clearLoginFailure(clientIp, lockKey);
+
+  // Catat audit log server (JANGAN pernah mencatat rahasia!)
+  console.log(`[AUDIT DEV ACCESS] ${new Date().toISOString()} | IP: ${clientIp} | Role: ${targetRole}`);
+
+  if (targetRole === "assessor") {
+    const payload = {
+      sub: "dev-coordinator",
+      name: "Developer (Koordinator)",
+      role: "coordinator",
+      dev: true
+    };
+    const jwtToken = signJwt(payload, "2h");
+    return res.json({
+      ok: true,
+      token: jwtToken,
+      user: {
+        username: "dev-coordinator",
+        nama: "Developer (Koordinator)",
+        role: "coordinator",
+        isDev: true
+      }
+    });
+  } else {
+    // Mahasiswa dev: DEV-001 (KOR-A)
+    const devNim = "DEV-001";
+    let student = await store.findStudentByNim(devNim);
+    if (!student) {
+      try {
+        await store.saveStudent({
+          nim: devNim,
+          nama: "Developer (Student Test)",
+          gender: "L",
+          corridor: "KOR-A",
+          group: "GRP-DEV",
+          seat: 1,
+          tokenHash: "dev-bypass",
+          createdAt: new Date().toISOString()
+        });
+      } catch (e) {}
+    }
+    const payload = {
+      sub: devNim,
+      name: "Developer (Student Test)",
+      gender: "L",
+      corridor: "KOR-A",
+      group: "GRP-DEV",
+      seat: 1,
+      role: "student",
+      dev: true
+    };
+    const jwtToken = signJwt(payload, "2h");
+    return res.json({
+      ok: true,
+      token: jwtToken,
+      student: {
+        nim: devNim,
+        nama: "Developer (Student Test)",
+        gender: "L",
+        corridor: "KOR-A",
+        group: "GRP-DEV",
+        seat: 1,
+        isDev: true
+      }
+    });
+  }
+});
+
 // Endpoint CSV Nilai Resmi Asesor (Dilindungi JWT Asesor/Koordinator via Authorization Header)
 app.get("/api/scores.csv", async (req, res) => {
   const authHeader = req.headers.authorization;
@@ -642,6 +779,8 @@ app.get("/api/scores.csv", async (req, res) => {
     const subs = await store.listSubmissions();
     let csv = "NIM;Nama;Room;Station;Status;Nilai Sistem;Nilai Asesor;Waktu\n";
     subs.forEach((s) => {
+      // Kecualikan sesi dev dari hasil rekap resmi
+      if (s.isDev || s.nim === "DEV-001" || s.examGroupId === "GRP-DEV") return;
       csv += `${s.nim};"${s.nama}";${s.examGroupId};${s.stationNo};${s.status};${s.score};${s.assessorScore ?? ""};${s.submittedAt}\n`;
     });
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
@@ -910,6 +1049,8 @@ app.post("/api/submit", async (req, res) => {
     return res.json({ accepted: true, stationNo });
   }
 
+  const isDev = Boolean(claims.dev);
+
   try {
     await store.saveSubmission({
       examGroupId,
@@ -922,7 +1063,8 @@ app.post("/api/submit", async (req, res) => {
       isCorrect,
       score,
       finalScore: score,
-      status: "SUBMITTED"
+      status: "SUBMITTED",
+      isDev
     });
   } catch (err) {
     if (err.name !== "DuplicateSubmissionError") {
@@ -1089,5 +1231,6 @@ module.exports = {
   loginLockoutMap, nimFailedAttempts, globalNimLockoutMap, getClientIp,
   isIdentifierLocked, recordLoginFailure, clearLoginFailure, unlockAccount,
   getBank, getAnswerKey, generateOptionId, resolveOptionId,
-  checkStationRateLimit, isStationAllowedNow, checkSubmitRateLimit, clients
+  checkStationRateLimit, isStationAllowedNow, checkSubmitRateLimit, clients,
+  bootstrapAssessorIfConfigured, constantTimeCompare
 };

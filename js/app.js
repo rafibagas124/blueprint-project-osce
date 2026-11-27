@@ -25,6 +25,7 @@ const state = {
   phase: "prep",
   timerSeconds: 30,
   hasWarned3Min: false,
+  isDevMode: false,
   isSeated: false,
   hasReadInstruction: false,
   stationProgress: STATIONS.map(() => ({
@@ -416,6 +417,11 @@ async function handleLoginSubmit() {
     }
   }
 
+  completeLoginSession(roleInput);
+}
+
+// Inisialisasi dunia 3D & UI setelah login berhasil (Normal atau Dev-Access)
+function completeLoginSession(roleInput) {
   state.isLoggedIn = true;
   if (typeof syncActiveStations === "function") syncActiveStations(state.wing);
   if (typeof randomizeStationOptionsForCandidate === "function") {
@@ -429,50 +435,132 @@ async function handleLoginSubmit() {
   }
 
   // Tutup Modal Login
-  document.getElementById("modal-login").classList.add("hidden");
+  const loginModal = document.getElementById("modal-login");
+  if (loginModal) {
+    loginModal.classList.add("hidden");
+    loginModal.classList.remove("flex");
+  }
 
   // Inisialisasi Avatar 3D Karakter Lokal
-  if (localAvatar) {
+  if (localAvatar && corridorGroup && roomGroup) {
     corridorGroup.remove(localAvatar.root);
     roomGroup.remove(localAvatar.root);
   }
 
-  localAvatar = createDetailedHumanoidAvatar({
-    name: state.userProfile.name,
-    nim: state.userProfile.nim,
-    gender: state.userProfile.gender,
-    role: state.userProfile.role,
-    isLocal: true,
-    coatColor: 0xffffff,
-    pantsColor: 0x1e293b,
-    shoesColor: 0x09090b
-  });
-  corridorGroup.add(localAvatar.root);
+  if (typeof createDetailedHumanoidAvatar === "function" && corridorGroup) {
+    localAvatar = createDetailedHumanoidAvatar({
+      name: state.userProfile.name,
+      nim: state.userProfile.nim,
+      gender: state.userProfile.gender,
+      role: state.userProfile.role,
+      isLocal: true,
+      coatColor: 0xffffff,
+      pantsColor: 0x1e293b,
+      shoesColor: 0x09090b
+    });
+    corridorGroup.add(localAvatar.root);
+  }
 
   // Inisialisasi 9 Teman Mahasiswa Sekoridor & Multiplayer
-  initPeerAvatars(corridorGroup);
-  initMultiplayerSync();
-  initAssessorSystem();
+  if (typeof initPeerAvatars === "function" && corridorGroup) initPeerAvatars(corridorGroup);
+  if (typeof initMultiplayerSync === "function") initMultiplayerSync();
+  if (typeof initAssessorSystem === "function") initAssessorSystem();
 
   // Bawa ke Station 01
-  moveCameraToStationWaitingSpot(0, true);
-  startPrepPhase();
+  if (typeof moveCameraToStationWaitingSpot === "function") moveCameraToStationWaitingSpot(0, true);
+  if (typeof startPrepPhase === "function") startPrepPhase();
 
   // Pastikan render loop aktif
-  if (!animFrameId) {
+  if (!animFrameId && typeof animate === "function") {
     animate();
   }
 
   // Update telemetry & HUD badge
   const roleBadge = document.getElementById("hud-mode-badge");
   if (roleBadge) {
-    roleBadge.textContent = (roleInput === "assessor") ? "Mode Asesor Penguji" : "Kandidat Peserta";
-    roleBadge.className = (roleInput === "assessor") ? "text-amber-900 font-black" : "text-teal-950 font-black";
+    if (state.isDevMode) {
+      roleBadge.textContent = (roleInput === "assessor") ? "Dev Asesor Penguji" : "Dev Kandidat Peserta";
+      roleBadge.className = "text-amber-950 font-black";
+    } else {
+      roleBadge.textContent = (roleInput === "assessor") ? "Mode Asesor Penguji" : "Kandidat Peserta";
+      roleBadge.className = (roleInput === "assessor") ? "text-amber-900 font-black" : "text-teal-950 font-black";
+    }
   }
 
-  playBell("chime");
-  speakAnnouncement(`Selamat datang di OSCE Center, ${state.userProfile.name}. Waktu persiapan dimulai.`);
-  updateHUD();
+  if (typeof playBell === "function") playBell("chime");
+  if (typeof speakAnnouncement === "function") speakAnnouncement(`Selamat datang di OSCE Center, ${state.userProfile.name}. Waktu persiapan dimulai.`);
+  if (typeof updateHUD === "function") updateHUD();
+}
+
+// Memeriksa tautan pemeliharaan developer lewat URL hash (#dev=<SECRET>&as=assessor|student)
+// SEGERA menghapus rahasia dari address bar / history peramban
+async function checkDevAccessLink() {
+  if (typeof window === "undefined" || !window.location || !window.location.hash) return false;
+  const hashStr = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : window.location.hash;
+  if (!hashStr.includes("dev=")) return false;
+
+  const params = new URLSearchParams(hashStr);
+  const secret = params.get("dev");
+  const asRole = params.get("as") || "student";
+
+  // SEGERA bersihkan fragment hash agar rahasia tidak tertinggal di URL bar / history
+  try {
+    if (window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    } else {
+      window.location.hash = "";
+    }
+  } catch (e) {}
+
+  if (!secret) return false;
+
+  try {
+    const res = await fetch("/api/auth/dev-access", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ secret, as: asRole })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showLoginError(data.error || "Akses developer tidak valid atau fitur dinonaktifkan.");
+      return false;
+    }
+
+    state.jwtToken = data.token;
+    state.isDevMode = true;
+    try { sessionStorage.setItem("osce_jwt", data.token); } catch (e) {}
+
+    // Tampilkan banner permanen MODE DEV pada HUD (WCAG AAA)
+    const devBanner = document.getElementById("hud-dev-banner");
+    if (devBanner) devBanner.classList.remove("hidden");
+
+    if (asRole === "assessor") {
+      const u = data.user;
+      state.userProfile.name = u.nama;
+      state.userProfile.role = "assessor";
+      state.userProfile.nim = "DEV-KOOR";
+      state.userProfile.gender = "male";
+      state.corridorCode = "KOR-A";
+      state.wing = 0;
+    } else {
+      const st = data.student;
+      state.userProfile.name = st.nama;
+      state.userProfile.nim = st.nim;
+      state.userProfile.gender = (st.gender === "P" || st.gender === "female") ? "female" : "male";
+      state.userProfile.role = "student";
+      state.userProfile.seat = st.seat || 1;
+      state.userProfile.group = st.group || "GRP-DEV";
+      state.corridorCode = st.corridor || "KOR-A";
+      state.wing = st.corridor === "KOR-B" ? 1 : 0;
+    }
+
+    completeLoginSession(asRole);
+    showToast(`Akses developer aktif sebagai ${asRole.toUpperCase()}!`, "info");
+    return true;
+  } catch (err) {
+    showLoginError("Gagal menghubungi server untuk autentikasi dev-access.");
+    return false;
+  }
 }
 
 // =========================================================================
@@ -1064,6 +1152,13 @@ window.onload = function () {
     wireEvents();
   } catch (err) {
     console.error("[Init] Gagal memasang event listener:", err);
+  }
+
+  // Periksa apakah terdapat URL hash untuk akses pemeliharaan developer (#dev=<SECRET>&as=...)
+  try {
+    checkDevAccessLink();
+  } catch (err) {
+    console.error("[Init] Gagal memproses tautan developer:", err);
   }
 
   try {
